@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from importlib.util import find_spec
 from typing import Any
 from urllib.parse import quote
 
@@ -19,6 +20,8 @@ KEYS = {
     "gemini": "GEMINI_API_KEY",
     "compatible": "COMPATIBLE_API_KEY",
 }
+
+SDK_INSTALL = "Install evalspindle[agents] for the OpenAI Agents SDK"
 
 INSTRUCTION = (
     "Act on the task in the following JSON. Follow its constraints. Respond with one JSON object only. "
@@ -56,6 +59,15 @@ def credential(agent: AgentSpec) -> str:
     if not value and agent.adapter in {"openai", "openai-agents", "anthropic", "gemini"}:
         raise PolicyViolation(f"Missing credential in {name}")
     return value
+
+
+def preflight(agent: AgentSpec) -> None:
+    """Reject missing local prerequisites before a request is counted or reserved."""
+    credential(agent)
+    if agent.adapter == "openai-agents" and any(
+        find_spec(name) is None for name in ("agents", "openai")
+    ):
+        raise PolicyViolation(SDK_INSTALL)
 
 
 class InvalidAnswer(AgentError):
@@ -108,36 +120,20 @@ def openai_usage(u: dict) -> Usage:
     )
 
 
-def extract(kind: str, body: dict[str, Any]) -> Reply:
+def _usage(kind: str, body: dict[str, Any]) -> Usage:
     u = body.get("usage") or {}
     if kind == "openai":
-        text = "".join(
-            p["text"]
-            for item in body.get("output", [])
-            if item.get("type") == "message"
-            for p in item.get("content", [])
-            if p.get("type") == "output_text"
-        )
-        return visible(text, openai_usage(u))
+        return openai_usage(u)
     if kind == "anthropic":
-        text = "".join(b["text"] for b in body["content"] if b.get("type") == "text")
         read, write = u.get("cache_read_input_tokens"), u.get("cache_creation_input_tokens")
         base = u.get("input_tokens")
-        return visible(
-            text,
-            Usage(
-                input_tokens=base + (read or 0) + (write or 0) if base is not None else None,
-                output_tokens=u.get("output_tokens"),
-                cached_tokens=read,
-                cache_write_tokens=write,
-            ),
+        return Usage(
+            input_tokens=base + (read or 0) + (write or 0) if base is not None else None,
+            output_tokens=u.get("output_tokens"),
+            cached_tokens=read,
+            cache_write_tokens=write,
         )
     if kind == "gemini":
-        text = "".join(
-            part.get("text", "")
-            for part in body["candidates"][0]["content"]["parts"]
-            if not part.get("thought")
-        )
         m = body.get("usageMetadata") or {}
         inp = m.get("promptTokenCount")
         out = m.get("candidatesTokenCount")
@@ -145,29 +141,51 @@ def extract(kind: str, body: dict[str, Any]) -> Reply:
             out = m["totalTokenCount"] - inp
         elif out is not None and m.get("thoughtsTokenCount") is not None:
             out += m["thoughtsTokenCount"]
-        return visible(
-            text,
-            Usage(
-                input_tokens=inp, output_tokens=out, cached_tokens=m.get("cachedContentTokenCount")
-            ),
+        return Usage(
+            input_tokens=inp, output_tokens=out, cached_tokens=m.get("cachedContentTokenCount")
         )
     if kind == "ollama":
-        return visible(
-            body["message"]["content"],
-            Usage(
-                input_tokens=body.get("prompt_eval_count"),
-                output_tokens=body.get("eval_count"),
-                cached_tokens=body.get("prompt_eval_cached_count"),
-            ),
+        return Usage(
+            input_tokens=body.get("prompt_eval_count"),
+            output_tokens=body.get("eval_count"),
+            cached_tokens=body.get("prompt_eval_cached_count"),
         )
-    return visible(
-        body["choices"][0]["message"]["content"],
-        Usage(
-            input_tokens=u.get("prompt_tokens"),
-            output_tokens=u.get("completion_tokens"),
-            cached_tokens=(u.get("prompt_tokens_details") or {}).get("cached_tokens"),
-        ),
+    return Usage(
+        input_tokens=u.get("prompt_tokens"),
+        output_tokens=u.get("completion_tokens"),
+        cached_tokens=(u.get("prompt_tokens_details") or {}).get("cached_tokens"),
     )
+
+
+def _answer(kind: str, body: dict[str, Any]) -> str:
+    if kind == "openai":
+        return "".join(
+            p["text"]
+            for item in body.get("output", [])
+            if item.get("type") == "message"
+            for p in item.get("content", [])
+            if p.get("type") == "output_text"
+        )
+    if kind == "anthropic":
+        return "".join(b["text"] for b in body["content"] if b.get("type") == "text")
+    if kind == "gemini":
+        return "".join(
+            part.get("text", "")
+            for part in body["candidates"][0]["content"]["parts"]
+            if not part.get("thought")
+        )
+    if kind == "ollama":
+        return body["message"]["content"]
+    return body["choices"][0]["message"]["content"]
+
+
+def extract(kind: str, body: dict[str, Any]) -> Reply:
+    # A filtered or malformed answer may still carry valid, billable usage.
+    usage = _usage(kind, body)
+    try:
+        return visible(_answer(kind, body), usage)
+    except (KeyError, AttributeError, IndexError, TypeError, ValueError, RecursionError) as exc:
+        raise InvalidAnswer("Provider returned no usable visible answer", usage) from exc
 
 
 def request_for(a: AgentSpec, prompt: str, output_limit: int, key: str) -> tuple[str, dict, dict]:
@@ -221,7 +239,7 @@ async def sdk(turn: Turn, a: AgentSpec, limit: int, key: str, client: Any = None
         from agents import Agent, ModelSettings, OpenAIResponsesModel, RunConfig, Runner
         from openai import AsyncOpenAI, DefaultAsyncHttpxClient
     except ImportError as exc:
-        raise PolicyViolation("Install evalspindle[agents] for the OpenAI Agents SDK") from exc
+        raise PolicyViolation(SDK_INSTALL) from exc
     owned = client is None
     if owned:
         client = AsyncOpenAI(

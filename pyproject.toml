@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "evalspindle"
-version = "1.0.0rc2"
+version = "1.0.0rc3"
 description = "Reproducible agent evaluations, observable replay and budget-aware regression tests"
 readme = "README.md"
 authors = [{ name = "EvalSpindle contributors" }]
@@ -42,12 +42,19 @@ artifacts = ["evalspindle/static/**"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "evalspindle", "tests", "examples", "docs", "web", "marketplace", "scripts",
-  "*.md", "LICENSE", "pyproject.toml", "uv.lock", ".dockerignore", "Dockerfile",
-  "compose*.yaml", ".gitignore", ".gitattributes", ".github",
+  "/evalspindle", "/tests", "/examples", "/docs", "/web", "/marketplace", "/scripts",
+  "/README.md", "/README.en.md", "/README.zh-CN.md", "/AGENTS.md", "/ARCHITECTURE.md",
+  "/CHANGELOG.md", "/CODE_OF_CONDUCT.md", "/COMPETITOR_ANALYSIS.md", "/CONTRIBUTING.md",
+  "/DECISIONS.md", "/PROGRESS.md", "/PROJECT_PLAN.md", "/ROADMAP.md", "/SECURITY.md",
+  "/TASKS.md", "/LICENSE", "/pyproject.toml", "/uv.lock", "/.dockerignore", "/Dockerfile",
+  "/compose.yaml", "/compose.postgres.yaml", "/.gitignore", "/.gitattributes", "/.github",
 ]
 artifacts = ["evalspindle/static/**"]
-exclude = ["web/node_modules", "web/test-results", "web/playwright-report", "web/.evalspindle", "**/__pycache__", "**/*.pyc"]
+exclude = [
+  "/artifacts", "/web/node_modules", "/web/test-results", "/web/playwright-report",
+  "**/.evalspindle", "**/__pycache__", "**/*.pyc", "**/*.local.*", "**/.env", "**/.env.*",
+  "**/*.db", "**/*.sqlite*", "**/*.pem", "**/*.key", "**/*.log",
+]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"

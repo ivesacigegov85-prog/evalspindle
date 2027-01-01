@@ -23,6 +23,7 @@ from ..core.divergence import regression_details
 from ..core.metrics import check_gate
 from ..core.models import BUILTINS, AgentSpec, Gate, Id, Plan, Strict, Suite, Text, digest
 from ..core.pricing import PRICES
+from ..core.reliability import RepeatPolicy, StabilityReport, diagnose_stability
 from ..core.report import Report, compare_reports
 from ..core.safety import PolicyViolation, Redactor
 from ..reports.decision import decision_markdown
@@ -299,6 +300,20 @@ def create_app(
                 mode="json", exclude={"results": {"__all__": {"events", "snapshot"}}}
             )
         return report.model_dump(mode="json")
+
+    @app.get("/api/runs/{run_id}/stability")
+    def task_stability(
+        run_id: Id,
+        agent: Id | None = None,
+        min_repeats: int = Query(2, ge=2, le=1000),
+        max_flaky: int = Query(0, ge=0, le=50000),
+        min_agreement: float = Query(0, ge=0, le=1),
+    ) -> StabilityReport:
+        """Inspect a completed run without contacting an agent or running a tool."""
+        policy = RepeatPolicy(
+            min_repeats=min_repeats, max_flaky=max_flaky, min_agreement=min_agreement
+        )
+        return diagnose_stability(Report.read(db, run_id), agent, policy=policy)
 
     @app.get("/api/runs/{run_id}/trials/{agent}/{task_id}/{trial}")
     def get_trial(run_id: Id, agent: Id, task_id: Id, trial: int) -> dict:

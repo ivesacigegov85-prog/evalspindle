@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from pydantic import Field
@@ -8,6 +9,10 @@ from ..evaluators.checks import weighted
 from ..storage.database import Store
 from .metrics import check_gate, compare, group_by, stability, summarize
 from .models import Gate, Result, Strict, canonical, digest
+
+# Preserve the binary-float arithmetic of saved comparisons when reconstructing
+# earlier reports. Fresh comparisons, even between two old runs, use current math.
+LEGACY_COMPARISONS = ("1.0.0rc1", "1.0.0rc2")
 
 
 class Report(Strict):
@@ -66,6 +71,14 @@ class Report(Strict):
                     or row.task_hash != hashes.get(row.task_id)
                 ):
                     raise ValueError("Unexpected, duplicate or mismatched trial in report")
+                if (
+                    not re.fullmatch(r"[0-9a-f]{64}", row.outcome_hash)
+                    or min(row.calls, row.tool_calls, row.retries, row.errors) < 0
+                    or row.elapsed_ms < 0
+                    or row.held_usd < 0
+                    or (row.cost_usd is not None and row.cost_usd < 0)
+                ):
+                    raise ValueError("Invalid outcome fingerprint or trial measurement in report")
                 seen.add(key)
         except (KeyError, TypeError, AttributeError) as exc:
             raise ValueError("Report manifest is missing required comparison fields") from exc
@@ -83,9 +96,12 @@ class Report(Strict):
 
     def assess(self, external: list[dict]) -> None:
         """The first agent is the reference within a run. External baselines take priority."""
-        agents = list(self.summary["agents"])
+        agents = [agent["name"] for agent in self.manifest["plan"]["agents"]]
+        available = self.summary["agents"]
         self.comparisons = [
-            compare_reports(self, self, agents[0], other) for other in agents[1:]
+            _compare_recorded(self, self, agents[0], other)
+            for other in agents[1:]
+            if agents[0] in available and other in available
         ] + external
         comparisons = {c["candidate"]: c for c in self.comparisons}
         policy = Gate.model_validate(self.manifest["plan"]["gate"])
@@ -100,7 +116,7 @@ class Report(Strict):
                 self.gates[name]["failures"].append("Run is incomplete")
 
 
-def settings(report: Report, name: str) -> dict[str, str]:
+def settings(report: Report, name: str, *, legacy: bool = False) -> dict[str, str]:
     """Use public version labels and digests. Never include raw instructions or arguments."""
     manifest = report.manifest
     plan = manifest["plan"]
@@ -122,6 +138,14 @@ def settings(report: Report, name: str) -> dict[str, str]:
     }
     if agent.get("endpoint"):
         fields["endpoint_hash"] = digest(agent["endpoint"])
+    if not legacy:
+        # Compare the effective dated cards, including built-in rates. The full
+        # quote also contains unrelated agents, endpoints and environment names.
+        for card in manifest["pricing"]["price_cards"]:
+            if card["role"] == "judge":
+                fields["judge_price_hash"] = digest(card["price"])
+            elif card["agent"] == name:
+                fields["price_hash"] = digest(card["price"])
     for key in ("repeats", "concurrency", "retries", "weights", "run_usd", "daily_usd"):
         fields[key] = canonical(plan[key])
     for key in ("engine", "python", "system", "architecture"):
@@ -137,12 +161,31 @@ def settings(report: Report, name: str) -> dict[str, str]:
 
 
 def compare_reports(
-    before: Report, after: Report, base: str | None = None, candidate: str | None = None
+    before: Report,
+    after: Report,
+    base: str | None = None,
+    candidate: str | None = None,
 ) -> dict[str, Any]:
     """Pair identical tasks and record configuration changes without attributing causality."""
+    before.require_complete()
+    if before is not after:
+        after.require_complete()
     diff = compare(before.results, after.results, base, candidate)
-    a = settings(before, diff["baseline"])
-    b = settings(after, diff["candidate"])
+    return _with_settings(before, after, diff)
+
+
+def _compare_recorded(before: Report, after: Report, base: str, candidate: str) -> dict[str, Any]:
+    """Internal run snapshots can still be in progress or require older arithmetic."""
+    legacy = after.manifest["environment"]["engine"] in LEGACY_COMPARISONS
+    diff = compare(before.results, after.results, base, candidate, _legacy=legacy)
+    return _with_settings(before, after, diff, legacy=legacy)
+
+
+def _with_settings(
+    before: Report, after: Report, diff: dict[str, Any], *, legacy: bool = False
+) -> dict[str, Any]:
+    a = settings(before, diff["baseline"], legacy=legacy)
+    b = settings(after, diff["candidate"], legacy=legacy)
     diff.update(
         before_id=before.id,
         after_id=after.id,

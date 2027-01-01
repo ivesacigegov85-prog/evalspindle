@@ -22,3 +22,10 @@ For the candidate, review [measured verification](docs/verification.md), [local 
 3. Make comparisons actionable. Show comparable coverage, repeat counts, uncertainty and the impact of a team's workload. Keep historical exports readable.
 4. Exercise the first run and the comparison loop in both languages. Document measured examples, an adoption pilot and the boundaries of the evidence.
 5. Verify Windows and Linux builds, database upgrades, browsers, artifacts and publication hygiene. Publish only a reviewed source snapshot. No stable tag, package upload, managed compute or paid inference is part of this preview.
+
+## RC3 • Investigate repeated failures
+
+1. Give users an executable English walkthrough and connect it to both language entry points.
+2. Diagnose mixed verdicts by agent and task, show the repeats that explain them and offer the same check in the SDK, CLI, HTTP API and Studio.
+3. Correct settlement, transition and comparison edge cases. Keep prior verified evidence readable.
+4. Rehearse a local upgrade on both platforms, then check source privacy and reproducible packages. Keep this a release candidate.

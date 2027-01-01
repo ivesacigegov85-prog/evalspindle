@@ -18,6 +18,7 @@
 | Check a network quote | `evalspindle run -c examples/providers.yaml --quote` |
 | View recent IDs | `evalspindle history --limit 20` |
 | Read an event log | `evalspindle replay RUN_ID tag-scan --agent quick --trial 1` |
+| [Check repeatability](stability.md) | `evalspindle stability RUN_ID --min-repeats 3 --max-flaky 0 --enforce` |
 | Rebuild reports | `evalspindle export RUN_ID -o artifacts/copy -f html -f json` |
 | Compare archived runs | `evalspindle compare BEFORE.json AFTER.json --base reference --candidate quick --max-drop 0` |
 | Recheck six files and the original gate | `evalspindle verify artifacts/change --baseline artifacts/base/report.json` |

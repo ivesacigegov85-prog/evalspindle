@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 import tarfile
 import tomllib
 from pathlib import Path
@@ -28,10 +29,27 @@ def check(root=Path("."), tag=None):
             raise ValueError("Runtime version does not match metadata")
     with tarfile.open(source) as archive:
         files = {n.partition("/")[2] for n in archive.getnames()}
+    if (root / ".git").exists():
+        # In a checkout, fail closed if a local file slipped through the packaging rules.
+        tracked = set(
+            subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
+        )
+        unexpected = {
+            path
+            for path in files - tracked - {"PKG-INFO"}
+            if not path.startswith("evalspindle/static/")
+        }
+        if unexpected:
+            raise ValueError(
+                f"Source distribution contains {len(unexpected)} untracked files. "
+                "Review the archive and rebuild from a clean checkout."
+            )
     for listing in (installed, files):
         for item in (
             "evalspindle/cli/commands.py",
             "evalspindle/core/analysis.py",
+            "evalspindle/core/reliability.py",
+            "evalspindle/reports/reliability.py",
             "evalspindle/core/divergence.py",
             "evalspindle/reports/decision.py",
             "evalspindle/reports/review.py",
@@ -75,6 +93,12 @@ def check(root=Path("."), tag=None):
                 raise ValueError(f"Unexpected local state in distribution {name}")
     required = {
         "README.md",
+        "README.en.md",
+        "README.zh-CN.md",
+        "docs/stability.md",
+        "examples/repeats.py",
+        "tests/test_stability.py",
+        "web/src/Stability.tsx",
         "LICENSE",
         "uv.lock",
         "web/pnpm-lock.yaml",
@@ -119,6 +143,13 @@ def check(root=Path("."), tag=None):
         "docs/evidence/rc2-contrast.md",
         "docs/evidence/rc2-profile.json",
         "docs/evidence/rc2-load.json",
+        "docs/evidence/rc3-stability.md",
+        "docs/evidence/rc3-profile.json",
+        "docs/evidence/rc3-archives.json",
+        "docs/images/stability.png",
+        "docs/images/stability-zh-mobile.png",
+        "web/tests/stability.spec.ts",
+        "web/tests/inspection.spec.ts",
         "docs/images/walkthrough.mp4",
         "docs/pilot.md",
         "tests/test_differences.py",

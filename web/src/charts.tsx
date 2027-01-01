@@ -1,8 +1,19 @@
 import { useId, useRef, useEffect, useState } from 'react'
-import { Activity, Layers } from 'lucide-react'
-import { average, dimensionLabels, duration, money, pct, runLabel, sum, useStudio } from './lib'
-import { Empty, Panel, Segment } from './ui'
-import type { Complete, Metric, Stats, Trial } from './types'
+import { Activity, Layers, Workflow } from 'lucide-react'
+import {
+  dimensionLabels,
+  duration,
+  localName,
+  money,
+  navigate,
+  pct,
+  runLabel,
+  sum,
+  tracePath,
+  useStudio,
+} from './lib'
+import { Button, Empty, Panel, Segment } from './ui'
+import type { Complete, Metric, Report, Stats, Trial } from './types'
 
 type Point = [number, number]
 function curve(points: Point[]) {
@@ -312,29 +323,96 @@ export function Outcomes({ runs }: { runs: Complete[] }) {
   )
 }
 
-export function Histogram({ trials }: { trials: Trial[] }) {
+export function Histogram({ report }: { report: Report }) {
   const { t } = useStudio()
-  const vals = trials.map((x) => x.elapsed_ms)
-  if (!vals.length) return null
-  const span = Math.max(...vals, 0.1) / 8
-  const bins = Array.from({ length: 8 }, () => 0)
-  vals.forEach((v) => bins[Math.min(7, Math.floor(v / span))]++)
+  const group = useId()
+  const [index, select] = useState<number>()
+  const trials = report.results
+  if (!trials.length) return null
+  const max = trials.reduce((n, x) => Math.max(n, x.elapsed_ms), 0)
+  const span = max / 8
+  const bins = Array.from({ length: max === 0 ? 1 : 8 }, (): Trial[] => [])
+  for (const trial of trials)
+    bins[span ? Math.min(7, Math.floor(trial.elapsed_ms / span)) : 0].push(trial)
+  const peak = Math.max(...bins.map((bucket) => bucket.length))
+  const chosen = index ?? bins.length - 1
+  const bucket = bins[chosen]
+  const longest = bucket.reduce<Trial | undefined>(
+    (a, b) => (!a || a.elapsed_ms < b.elapsed_ms ? b : a),
+    undefined,
+  )
+  const unit = max >= 1000 ? 's' : max > 0 && max < 1 ? 'µs' : 'ms'
+  const scale = unit === 's' ? 0.001 : unit === 'µs' ? 1000 : 1
+  const edge = (i: number) => Number((span * i * scale).toPrecision(3))
+  const label = (i: number) =>
+    t(
+      `${edge(i)} – ${edge(i + 1)} ${unit} · ${bins[i].length} ${bins[i].length === 1 ? 'trial' : 'trials'}`,
+      `${edge(i)} – ${edge(i + 1)} ${unit} · ${bins[i].length} 次执行`,
+    )
   return (
     <Panel
       title={t('Duration distribution', '耗时分布')}
-      note={t('Trials grouped by elapsed time', '按执行时间划分试次')}
+      note={t('Select a range to inspect its slowest trial.', '选择耗时区间，查看其中最慢的试次。')}
       className="histogram"
     >
-      <div className="histogram-body">
-        {bins.map((n, i) => (
-          <div key={i} title={duration(i * span) + ' – ' + duration((i + 1) * span) + ' · ' + n}>
-            <span>{n}</span>
-            <i style={{ height: (n / Math.max(...bins)) * 73 + '%' }} />
-            <small>{Number((span * (i + 1)).toPrecision(2))}</small>
-          </div>
+      <dl className="latencies">
+        <div>
+          <dt>{t('Mean', '平均耗时')}</dt>
+          <dd>{duration(report.summary.mean_ms)}</dd>
+        </div>
+        <div>
+          <dt>P95</dt>
+          <dd>{duration(report.summary.p95_ms)}</dd>
+        </div>
+        <div>
+          <dt>{t('Maximum', '最大耗时')}</dt>
+          <dd>{duration(max)}</dd>
+        </div>
+      </dl>
+      <div className="histogram-body" role="radiogroup" aria-label={t('Duration ranges', '耗时区间')}>
+        {bins.map((grouped, i) => (
+          <label key={i} title={label(i)}>
+            <input
+              type="radio"
+              name={group}
+              checked={i === chosen}
+              aria-label={label(i)}
+              onChange={() => select(i)}
+            />
+            <span>{grouped.length}</span>
+            <i style={{ height: (grouped.length / peak) * 70 + '%' }} />
+            <small>{edge(i + 1)}</small>
+          </label>
         ))}
       </div>
-      <p className="axis-title">{t('Upper bound in milliseconds', '时间上界（毫秒）')}</p>
+      <p className="axis-title">
+        {t('Approximate upper bound', '区间上界（近似值）')} ({unit})
+      </p>
+      <div className="duration-detail">
+        <div aria-live="polite" aria-atomic="true">
+          <p>{label(chosen)}</p>
+          {longest ? (
+            <>
+              <h3>{longest.task_name}</h3>
+              <p>
+                {localName(longest.agent)} · #{longest.trial} · <b>{duration(longest.elapsed_ms)}</b>
+              </p>
+            </>
+          ) : (
+            <h3>{t('No trials in this range', '该区间暂无试次')}</h3>
+          )}
+        </div>
+        {longest && (
+          <Button
+            icon={Workflow}
+            onClick={() =>
+              navigate('traces', report.id, ...tracePath(longest.agent, longest.task_id, longest.trial))
+            }
+          >
+            {t('Slowest trace', '最慢试次轨迹')}
+          </Button>
+        )}
+      </div>
     </Panel>
   )
 }
@@ -342,17 +420,64 @@ export function Histogram({ trials }: { trials: Trial[] }) {
 export function Radar({ a, b }: { a: Stats; b: Stats }) {
   const { t } = useStudio()
   const dimensions = dimensionLabels(t)
-  const keys = Object.keys(dimensions).filter((k) => a.dimensions[k] != null && b.dimensions[k] != null)
+  const all = Object.keys(dimensions)
+  const keys = all.filter((k) => a.dimensions[k] != null && b.dimensions[k] != null)
+  const [view, setView] = useState(keys.length < 3 ? 'values' : 'chart')
   const angle = (i: number) => (i * Math.PI * 2) / keys.length - Math.PI / 2
   const position = (i: number, d: number) => [206 + Math.cos(angle(i)) * d, 134 + Math.sin(angle(i)) * d]
   const shape = (data?: Stats, ratio = 1) =>
     keys.map((key, i) => position(i, 92 * (data ? data.dimensions[key]! : ratio)).join(',')).join(' ')
   return (
     <Panel
+      className="quality-profile"
       title={t('Quality profile', '能力雷达图')}
-      note={t('Shared dimensions · higher is better', '共同可用维度 · 越高越好')}
+      note={t('Full runs · higher is better', '完整运行 · 越高越好')}
+      actions={
+        <Segment
+          label={t('Quality profile view', '能力视图')}
+          set={setView}
+          value={view}
+          items={[
+            ['chart', t('Chart', '图表')],
+            ['values', t('Values', '数值')],
+          ]}
+        />
+      }
     >
-      {keys.length < 3 ? (
+      {view === 'values' ? (
+        <table
+          className="profile-values"
+          aria-label={t('Quality scores for full runs', '完整运行各维度得分')}
+        >
+          <thead>
+            <tr>
+              <th scope="col">{t('Dimension', '维度')}</th>
+              <th scope="col">
+                <i className="dot main" /> A
+              </th>
+              <th scope="col">
+                <i className="dot good" /> B
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {all.map((k) => (
+              <tr key={k}>
+                <th scope="row">{dimensions[k]}</th>
+                {[a, b].map((stats, index) => (
+                  <td key={index}>
+                    {stats.dimensions[k] == null ? (
+                      <span className="muted">{t('Unavailable', '不可用')}</span>
+                    ) : (
+                      pct(stats.dimensions[k], 2)
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : keys.length < 3 ? (
         <Empty title={t('Too few shared metrics', '可比较维度不足')} />
       ) : (
         <svg
@@ -382,6 +507,7 @@ export function Radar({ a, b }: { a: Stats; b: Stats }) {
               key={i}
               points={shape(stats)}
               stroke={i ? 'var(--green)' : 'var(--accent)'}
+              strokeDasharray={i ? '5 3' : undefined}
               strokeWidth="2.3"
               fill={i ? 'var(--green)' : 'var(--accent)'}
               fillOpacity=".13"
@@ -389,31 +515,48 @@ export function Radar({ a, b }: { a: Stats; b: Stats }) {
           ))}
         </svg>
       )}
+      {view === 'chart' && keys.length >= 3 && (
+        <p className="axis-title">
+          {t(
+            `${keys.length} of ${all.length} dimensions measured on both sides`,
+            `双方均有记录的维度为 ${keys.length}/${all.length} 项`,
+          )}
+        </p>
+      )}
     </Panel>
   )
 }
 
-export function Scatter({ points }: { points: { name: string; cost: Metric; quality: Metric }[] }) {
+type CostPoint = { name: string; cost: Metric; quality: Metric }
+
+const inks = ['var(--accent)', 'var(--green)', 'var(--blue)', 'var(--orange)', 'var(--red)']
+function CostChart({ points }: { points: CostPoint[] }) {
   const { t } = useStudio()
+  const [selected, select] = useState<number | null>(null)
   const [hover, set] = useState<number | null>(null)
-  const valid = points.filter((p) => p.cost != null && p.quality != null)
-  const max = Math.max(...valid.map((v) => v.cost ?? 0), 0)
+  const active = hover ?? selected
+  // Keep each point's original color when another agent has missing usage.
+  const valid = points.flatMap(({ cost, quality, name }, i) =>
+    cost == null || quality == null ? [] : [{ cost, quality, name, i }],
+  )
+  const max = Math.max(...valid.map((v) => v.cost), 0)
+  const color = (i: number) => inks[i % inks.length]
+  // Paint the highlighted point last, including when two points coincide.
+  const dots = valid
+    .map(({ cost, quality, name, i }) => ({
+      x: max ? 67 + (302 * cost) / max : 218,
+      y: 185 - quality * 153,
+      name,
+      i,
+    }))
+    .sort((a, b) => Number(a.i === active) - Number(b.i === active))
   return (
-    <Panel
-      className="scatter"
-      title={t('Cost vs. quality', '成本与质量')}
-      note={t('Mean API spend per trial / pass rate', '每次平均 API 费用与通过率')}
-    >
+    <>
       {!valid.length ? (
         <Empty icon={Layers} title={t('No measured pairs', '没有可用数据对')} />
       ) : (
         <>
-          <svg
-            className="plot"
-            role="group"
-            aria-label={t('Cost and quality scatter plot', '成本与质量散点图')}
-            viewBox="0 0 430 227"
-          >
+          <svg className="plot" aria-hidden="true" viewBox="0 0 430 227">
             {[0, 0.25, 0.5, 0.75, 1].map((frac) => (
               <g key={frac}>
                 <line
@@ -426,109 +569,149 @@ export function Scatter({ points }: { points: { name: string; cost: Metric; qual
                 <text x={40} y={189 - frac * 153} textAnchor="end">
                   {pct(frac)}
                 </text>
-                {(max > 0 || frac === 0) && (
-                  <text x={max ? 63 + frac * 315 : 224} y={210} textAnchor="middle">
-                    {max ? money(Number((max * frac).toPrecision(2))) : '$0.00'}
-                  </text>
-                )}
               </g>
             ))}
-            {valid.map((v, i) => {
-              const x = max ? 63 + (315 * v.cost!) / max : 224,
-                y = 185 - v.quality! * 153
+            {(max ? [0, 0.5, 1] : [0.5]).map((frac) => (
+              <text key={frac} x={67 + 302 * frac} y={210} textAnchor="middle">
+                {money(Number((max * frac).toPrecision(3)))}
+              </text>
+            ))}
+            {dots.map(({ x, y, name, i }) => {
+              const side = x > 275 || (x >= 160 && i % 2 !== 0) ? -1 : 1
+              const crowded =
+                dots.length > 2 &&
+                dots.some((d) => d.i !== i && Math.abs(d.x - x) < 122 && Math.abs(d.y - y) < 18)
+              const highlighted = active === i
               return (
                 <g
                   key={i}
-                  role="img"
-                  tabIndex={0}
-                  aria-label={v.name + ' ' + money(v.cost) + ' ' + pct(v.quality)}
-                  onFocus={() => set(i)}
-                  onBlur={() => set(null)}
+                  opacity={active != null && !highlighted ? 0.38 : 1}
                   onMouseEnter={() => set(i)}
                   onMouseLeave={() => set(null)}
+                  onClick={() => select(selected === i ? null : i)}
                 >
+                  <circle r={17} cx={x} cy={y} fill="transparent" />
                   <circle
-                    r={hover === i ? 9 : 7}
+                    r={highlighted ? 10 : 7}
                     cx={x}
                     cy={y}
-                    fill={i % 2 ? 'var(--green)' : 'var(--accent)'}
+                    fill={color(i)}
                     stroke="var(--surface)"
                     strokeWidth={2}
                   />
-                  <text
-                    textAnchor={x > 290 || i % 2 ? 'end' : 'start'}
-                    x={x + (x > 290 || i % 2 ? -14 : 14)}
-                    y={y + 4}
-                  >
-                    {valid.length <= 4 ? v.name.slice(0, 17) : ''}
-                  </text>
+                  {((!crowded && dots.length <= 4) || highlighted) && (
+                    <text textAnchor={side < 0 ? 'end' : 'start'} x={x + side * 14} y={y + 4}>
+                      {name.length <= 17 ? name : name.slice(0, 16) + '…'}
+                    </text>
+                  )}
                 </g>
               )
             })}
           </svg>
           <p className="axis-title">
-            {hover != null && valid[hover]
-              ? valid[hover].name + ' · ' + money(valid[hover].cost) + ' · ' + pct(valid[hover].quality)
-              : max
-                ? t('USD per trial · unknowns excluded', '美元 / 次 · 排除未知值')
-                : t('All measured trials used zero API spend.', '已测量的 API 费用均为零。')}
+            {max
+              ? t('USD per trial · pass rate', '平均每次费用（美元）与通过率')
+              : t('Measured API spend is zero.', '已测量的 API 费用均为零。')}
           </p>
         </>
       )}
-    </Panel>
+      <div className="cost-values">
+        <div className="cost-columns">
+          <span>{t('Agent', '智能体')}</span>
+          <span>{t('Mean cost', '平均费用')}</span>
+          <span>{t('Pass rate', '通过率')}</span>
+        </div>
+        {points.map(({ name, cost, quality }, i) => {
+          const known = cost != null && quality != null
+          const unavailable = t('Unavailable', '不可用')
+          const spend = cost == null ? unavailable : money(cost)
+          const rate = quality == null ? unavailable : pct(quality, 2)
+          const values = (
+            <>
+              <span>
+                <i className="dot" style={{ background: known ? color(i) : 'var(--line-strong)' }} />
+                {name}
+              </span>
+              <span>{spend}</span>
+              <span>{rate}</span>
+            </>
+          )
+          return known ? (
+            <button
+              key={i}
+              type="button"
+              className={'cost-columns' + (active === i ? ' highlighted' : '')}
+              aria-description={t(
+                'Highlight mean cost and pass rate on the chart',
+                '在图中突出显示平均费用与通过率',
+              )}
+              aria-pressed={selected === i}
+              onMouseEnter={() => set(i)}
+              onMouseLeave={() => set(null)}
+              onFocus={() => set(i)}
+              onBlur={() => set(null)}
+              onClick={() => select(selected === i ? null : i)}
+            >
+              {values}
+            </button>
+          ) : (
+            <div key={i} className="cost-columns unmeasured">
+              {values}
+            </div>
+          )
+        })}
+      </div>
+      {valid.length < points.length && (
+        <p className="small-note">
+          {t('Only measured pairs are plotted.', '图中仅显示两项均有记录的智能体。')}
+        </p>
+      )}
+    </>
   )
 }
 
-export function Heatmap({ trials }: { trials: Trial[] }) {
+export function Scatter({
+  points,
+  matched,
+}: {
+  points: CostPoint[]
+  matched?: { count: number; points: CostPoint[] }
+}) {
   const { t } = useStudio()
-  const groups = Array.from(new Set(trials.map((x) => x.agent)))
-  const ids = Array.from(new Set(trials.map((x) => x.task_id)))
-  const cells = new Map<string, number[]>()
-  for (const row of trials) {
-    const key = row.agent + ':' + row.task_id
-    const values = cells.get(key) || []
-    values.push(Number(row.status === 'passed'))
-    cells.set(key, values)
-  }
+  const [scope, setScope] = useState('matched')
+  const paired = scope === 'matched' ? matched : undefined
+  const note = paired
+    ? t(
+        `${paired.count} matched ${paired.count === 1 ? 'task' : 'tasks'} · equal weight`,
+        `${paired.count} 项匹配任务 · 等权统计`,
+      )
+    : matched
+      ? t('Full runs · all trials', '完整运行 · 所有试次')
+      : t('Mean API spend per trial / pass rate', '每次平均 API 费用与通过率')
   return (
     <Panel
-      title={t('Task pass rates', '任务通过率热力图')}
+      className="scatter"
+      title={t('Cost vs. quality', '成本与质量')}
+      note={note}
       actions={
-        <div className="heat-key">
-          <span>0%</span>
-          <i />
-          <span>100%</span>
-        </div>
+        matched && (
+          <Segment
+            label={t('Cost comparison scope', '费用比较范围')}
+            items={[
+              ['matched', t('Matched', '匹配任务')],
+              ['all', t('Full runs', '完整运行')],
+            ]}
+            value={scope}
+            set={setScope}
+          />
+        )
       }
     >
-      <div className="heat-wrap">
-        {groups.map((agent) => (
-          <div className="heat-row" key={agent}>
-            <b>{agent}</b>
-            <div className="heat-grid">
-              {ids.map((id) => {
-                const val = average(cells.get(agent + ':' + id) || [])
-                return (
-                  <span
-                    key={id}
-                    className={val === null ? 'na' : val < 0.5 ? 'bad' : val < 0.9 ? 'mid' : 'good'}
-                    title={agent + ' · ' + id + ' · ' + pct(val)}
-                    aria-label={agent + ' · ' + id + ' · ' + pct(val)}
-                  >
-                    {val == null ? '–' : Math.round(val * 100)}
-                  </span>
-                )
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="small-note">
-        {t(
-          'Each cell is a task in suite order. Hover for its ID and measured pass rate.',
-          '每个单元格对应套件中的一个任务，悬停查看任务 ID 和实测通过率。',
-        )}
-      </p>
+      {paired?.count === 0 ? (
+        <Empty title={t('No matching task versions', '没有匹配的任务版本')} />
+      ) : (
+        <CostChart key={scope} points={paired?.points ?? points} />
+      )}
     </Panel>
   )
 }

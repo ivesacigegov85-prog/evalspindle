@@ -120,8 +120,11 @@ export function dimensionLabels(t: Translate): Record<string, string> {
   }
 }
 
+export function routeHash(page: Page, ...ids: (string | number)[]) {
+  return '#/' + [page, ...ids].map(String).map(encodeURIComponent).join('/')
+}
 export function navigate(page: Page, ...ids: (string | number)[]) {
-  window.location.hash = '/' + [page, ...ids].map(String).map(encodeURIComponent).join('/')
+  window.location.hash = routeHash(page, ...ids)
 }
 export function money(value: Metric | undefined): string {
   if (value == null) return '—'

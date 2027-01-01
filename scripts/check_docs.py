@@ -17,6 +17,8 @@ LINK = re.compile(r"!?\[[^\]\n]*\]\(([^)\s]+)\)")
 FENCE = re.compile(r"^\x60{3}(\w+)[^\n]*\n(.*?)^\x60{3}\s*$", re.M | re.S)
 EXECUTABLE = {
     "README.md",
+    "README.en.md",
+    "docs/stability.md",
     "docs/sdk.md",
     "docs/scorers.md",
     "docs/adapters.md",

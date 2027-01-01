@@ -32,7 +32,7 @@ from sqlalchemy import (
 from sqlalchemy.engine import URL, Connection
 from sqlalchemy.pool import StaticPool
 
-from ..core.models import Result, utcnow
+from ..core.models import Result, canonical, utcnow
 from ..core.safety import PolicyViolation
 
 LEASE_SECONDS = 45
@@ -179,6 +179,27 @@ class Store:
     def __exit__(self, *args) -> None:
         self.close()
 
+    @staticmethod
+    def _check_resume_spend(db: Connection, run_id: str) -> None:
+        """Check every cell while holding the same write lock used to claim the lease."""
+        entries = select(ledger.c.id).where(ledger.c.run_id == run_id).limit(1)
+        if db.scalar(entries.where(ledger.c.state == "held")) is not None:
+            raise PolicyViolation(
+                "An unresolved hold prevents redispatch. Reconcile with the provider before starting a new run"
+            )
+        # A crash between settlement and saving the trial leaves no checkpoint to skip.
+        # Inspect the ledger itself so priced plugins receive the same protection.
+        saved = (
+            select(cells.c.cell)
+            .where(cells.c.run_id == run_id, cells.c.cell == ledger.c.cell)
+            .exists()
+        )
+        partial = entries.where(ledger.c.state == "settled", ledger.c.amount > 0, ~saved)
+        if db.scalar(partial) is not None:
+            raise PolicyViolation(
+                "A partial trial has settled charges. Automatic redispatch denied"
+            )
+
     def begin(
         self,
         run_id: str,
@@ -197,6 +218,7 @@ class Store:
                     raise RunConflict("Run exists or differs from the original plan and versions")
                 if row["manifest"].get("baseline") != manifest.get("baseline"):
                     raise RunConflict("Resume requires the same baseline report and agent pairing")
+                self._check_resume_spend(db, run_id)
                 if row["status"] == "completed":
                     raise RunConflict("This run has already completed")
                 if row["status"] == "running" and time.time() - row["heartbeat"] < LEASE_SECONDS:
@@ -400,7 +422,8 @@ class Store:
             )
             old = db.scalar(select(library.c.data).where(key))
             if old is not None:
-                if old != data:
+                # Python equality conflates JSON booleans with numbers.
+                if canonical(old) != canonical(data):
                     raise RunConflict("Version already exists with different content")
                 return old
             db.execute(

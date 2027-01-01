@@ -51,3 +51,12 @@ See the [verification notes](docs/verification.md) and [release gates](ROADMAP.m
 - [x] Produce a measured walkthrough and team pilot materials. Recheck the deployment and release guides.
 - [x] Test both database upgrades, clean installs, server and core workflows, reproducibility and sustained load.
 - [x] Verify the source-only rehearsal, license, privacy, independent root and [checklist](docs/readiness.md#results). Repeat the history check on the actual destination before changing visibility.
+
+## RC3
+
+- [x] Exercise the English guide end to end, including the intentionally failing gate.
+- [x] Cross-check stability in Python, the CLI, the API and both Studio languages.
+- [x] Reproduce the provider, storage, cost and comparison edge cases before fixing them.
+- [x] Verify the previous two generations of exports, restore interrupted runs, run the Windows database and Python compatibility matrix and check distribution exclusions.
+- [x] Run Chromium, Firefox and WebKit, verify both install formats and inspect the non-root Linux container settings.
+- [ ] Compare independent builds and check the final uploaded artifacts, history and temporary access after the candidate commit. Record final Linux results and any unverified steps outside the package.

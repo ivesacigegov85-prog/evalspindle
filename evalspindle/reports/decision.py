@@ -69,6 +69,8 @@ def decision_markdown(item: Analysis) -> str:
         TRADEOFFS[item.tradeoff],
         "",
     ]
+    if "unsettled_spend" in item.reasons and not item.candidate.held_usd:
+        lines.extend(["The candidate has reservations outside the matched tasks shown above.", ""])
     if volume is not None:
         if item.scenario.monthly_cap_usd is not None:
             lines.append(f"Monthly cap of {money(item.scenario.monthly_cap_usd)} USD.")

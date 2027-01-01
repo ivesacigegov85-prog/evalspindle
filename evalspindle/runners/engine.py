@@ -16,7 +16,7 @@ from .. import __version__
 from ..adapters.registry import Registry
 from ..core.models import TURN_PROTOCOL, Plan, Result, digest
 from ..core.pricing import quote
-from ..core.report import Report, compare_reports, summarize_final
+from ..core.report import Report, _compare_recorded, summarize_final
 from ..core.safety import PolicyViolation, Redactor
 from ..storage.database import Store
 from .trial import Trial
@@ -149,10 +149,6 @@ class Engine:
         uid = resume or run_id or uuid4().hex
         if not re.fullmatch(r"[a-zA-Z0-9_-]{1,40}", uid):
             raise ValueError("Invalid run ID")
-        if resume and self.store.exposure(run_id=uid)["held"]:
-            raise PolicyViolation(
-                "An unresolved hold prevents redispatch. Reconcile with the provider before starting a new run"
-            )
         label = redact.text(plan.label or plan.suite.name)
         owner = self.store.begin(
             uid, label, preview["signature"], manifest, plan.total, resume=bool(resume)
@@ -174,14 +170,6 @@ class Engine:
                 job = Trial(self.store, self.registry, redact, plan, uid, owner, a, t, i)
                 if job.cell in completed:
                     continue
-                if (
-                    resume
-                    and (a.network or plan.judge)
-                    and self.store.exposure(run_id=uid, cell=job.cell)["settled"]
-                ):
-                    raise PolicyViolation(
-                        "A partial remote trial has settled charges. Automatic redispatch denied"
-                    )
                 result = await job.run()
                 self.store.save(uid, owner, job.cell, index, result)
                 count += 1
@@ -204,7 +192,10 @@ class Engine:
             saved_manifest = None
             if status == "completed" and baseline is not None:
                 external = redact.clean(
-                    [compare_reports(baseline, report, base, name) for name, base in paired.items()]
+                    [
+                        _compare_recorded(baseline, report, base, name)
+                        for name, base in paired.items()
+                    ]
                 )
                 report.assess(external)
                 saved_manifest = {**report.manifest, "baseline_comparisons": external}

@@ -58,7 +58,7 @@ pnpm --dir web build
 uv run --no-sync evalspindle studio --demo
 ```
 
-Vite writes to `evalspindle/static`. A wheel built after that step embeds the assets. To install a bundled wheel, run `python -m pip install "./dist/evalspindle-1.0.0rc2-py3-none-any.whl[web]"` from the directory containing `dist`. Start `evalspindle studio --demo`. No frontend toolchain is required on the receiving machine.
+Vite writes to `evalspindle/static`. A wheel built after that step embeds the assets. To install a bundled wheel, run `python -m pip install "./dist/evalspindle-1.0.0rc3-py3-none-any.whl[web]"` from the directory containing `dist`. Start `evalspindle studio --demo`. No frontend toolchain is required on the receiving machine.
 
 **macOS compatibility.** The commands above omit the optional OpenAI Agents SDK. The locked SDK depends indirectly on `cryptography` 51.0.1. [Upstream dropped Intel macOS support in version 49](https://cryptography.io/en/latest/changelog/). On an Intel Mac use the core package, Studio and direct HTTP adapters, including OpenAI Responses. For the SDK choose a supported architecture and add `--extra agents`. The [verification record](verification.md) describes the platform checks performed.
 

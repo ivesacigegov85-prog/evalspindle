@@ -1,6 +1,6 @@
 # Roadmap
 
-The first published version will be selected after reviewing the release evidence. This is a capability roadmap. It does not imply earlier tags or releases.
+The early milestones describe the sequence of development. Check [GitHub releases](https://github.com/ivesacigegov85-prog/evalspindle/releases) for available builds and [the changelog](CHANGELOG.md) for differences.
 
 | Milestone | Scope | Evidence to review |
 | --- | --- | --- |
@@ -9,9 +9,9 @@ The first published version will be selected after reviewing the release evidenc
 | v0.3.0 | Visible replay, prompt revisions, comparisons, regressions and GitHub checks | Changed task exclusions, paired failures, policy exits and a no-dispatch replay |
 | v1.0.0 | Core 36, extension API, original data, internationalization, Compose, documentation and repeatability | [Candidate validation](docs/verification.md), clean package installs, real supported OS checks and maintainer sign-off |
 
-## Source preview
+## Release candidates
 
-The RC2 preview adds a guided first failure, a portable review command, a paired decision brief, cost scenarios and a direct link to the first observable difference. The [preview criteria](docs/readiness.md) and [verification record](docs/verification.md) describe the scope of this evaluation.
+RC2 introduced a guided first failure, a portable review command, paired decisions, cost scenarios and the first observable difference. RC3 adds [repeatability diagnostics](docs/stability.md), per-event links, safer metering and stronger checks for saved evidence. Review the [preview criteria](docs/readiness.md) and [verification record](docs/verification.md) before adopting a candidate.
 
 ## Before a stable tag
 

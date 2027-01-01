@@ -92,6 +92,15 @@ def check(core_only: bool = False):
         assert "tag-scan" in " ".join(report["gates"]["quick"]["failures"])
         command("verify", "quick", "--baseline", str(baseline))
         assert "reports 2" in command("review", ".", "--check")
+        review = json.loads(
+            command("stability", str(baseline), "-f", "json", "--enforce", expected=1)
+        )
+        assert review["decision"] == "review" and review["insufficient"] == 36
+        command("run", "tag-scan", "--repeats", "3", "--quiet", "-o", "repeated")
+        repeated = json.loads(
+            command("stability", "repeated/report.json", "-f", "json", "--enforce")
+        )
+        assert repeated["decision"] == "pass" and repeated["groups"][0]["agreement"] == 1
         decision = json.loads(
             command(
                 "analyze",

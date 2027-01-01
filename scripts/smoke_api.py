@@ -47,6 +47,10 @@ def check(port: int, existing: str | None = None):
     assert report["summary"]["stability"] == 1
     assert report["summary"]["cost_usd"] == 0
     assert report["gates"]["reference"]["passed"]
+    stability = api(f"runs/{identifier}/stability?agent=reference&min_agreement=1")
+    assert stability["decision"] == "pass" and stability["always_passed"] == 1
+    assert stability["groups"][0]["first_non_pass"] is None
+    assert api(f"runs/{identifier}/stability?min_repeats=3")["decision"] == "review"
     trial = api(f"runs/{identifier}/trials/reference/meter-total/1")
     assert trial["output"] == 115 and any(e["kind"] == "tool_result" for e in trial["events"])
     assert trial == report["results"][0] and trial["dimensions"]["stability"] == 1

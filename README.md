@@ -2,9 +2,9 @@
 
 **Test your agents like software.** Run an agent against a disposable workspace, inspect what it changed, and catch regressions before merging.
 
-[简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Documentation](docs/README.md) · [Verification](docs/verification.md) · [Benchmark catalog](marketplace/README.md)
+[English guide](README.en.md) · [简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Documentation](docs/README.md) · [Verification](docs/verification.md) · [Benchmark catalog](marketplace/README.md)
 
-**1.0.0rc2 source preview** · Python 3.11+ · MIT · Local by default
+**1.0.0rc3 release candidate** · Python 3.11+ · MIT · Local by default · [Downloads](https://github.com/ivesacigegov85-prog/evalspindle/releases)
 
 [Watch the one-minute walkthrough](docs/walkthrough.md) · [Read a decision brief](docs/analysis.md) · [Plan a team pilot](docs/pilot.md)
 
@@ -48,6 +48,15 @@ cd ..
 ```
 
 You should see **3/3 passed** and a gain of **33.33 percentage points**. With three tasks, the brief omits a sampling interval. This Python agent supplies no billing data, so its cost stays unavailable.
+
+## Catch intermittent failures
+
+```sh
+python -m examples.repeats
+evalspindle stability artifacts/repeats/report.json --enforce
+```
+
+One of four runs drops the last batch. The gate exits 1 and points to **trial 2**. Replay that trial to see the failure. An agent that always fails can still be perfectly repeatable, so keep a separate success threshold. See the [repeatability guide](docs/stability.md) for policies and a recorded CPU experiment.
 
 ## Open Studio
 

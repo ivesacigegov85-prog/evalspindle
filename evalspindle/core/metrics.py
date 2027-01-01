@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from collections.abc import Iterable
+from fractions import Fraction
 from math import fsum
 from statistics import fmean
 from typing import Any
@@ -17,6 +18,11 @@ def total(values: Iterable) -> Any:
         return None
     # Keep counters exact. Ordinary float summation differs across Python versions.
     return fsum(raw) if any(isinstance(v, float) for v in raw) else sum(raw)
+
+
+def decimal_total(values: Iterable[float]) -> Fraction:
+    """Sum the recorded decimal values independently of the caller's decimal context."""
+    return sum((Fraction(str(v)) for v in values), Fraction())
 
 
 def mean(values: Iterable) -> float | None:
@@ -101,11 +107,32 @@ def summarize(results: list[Result]) -> dict[str, Any]:
 def growth(old: float | None, new: float | None) -> float | None:
     if old is None or new is None or not old:
         return None
-    return (new - old) / old
+    return float((new - old) / old)
+
+
+def _task_rates(trials: list[Result], legacy: bool) -> dict[str, Any]:
+    if legacy:
+        return stats(trials)
+    # Work with integer pass counts and the recorded decimal amounts. Average each
+    # task first, then round only the public numbers. Distinct mixes of repeats can
+    # otherwise turn an exact tie into a small win or loss.
+    n = len(trials)
+    costs = [r.cost_usd for r in trials if r.cost_usd is not None]
+    return {
+        "count": n,
+        "success": Fraction(sum(r.status == "passed" for r in trials), n),
+        "mean_ms": decimal_total(r.elapsed_ms for r in trials) / n,
+        "mean_usd": decimal_total(costs) / n if len(costs) == n else None,
+    }
 
 
 def compare(
-    before: list[Result], after: list[Result], base: str | None = None, candidate: str | None = None
+    before: list[Result],
+    after: list[Result],
+    base: str | None = None,
+    candidate: str | None = None,
+    *,
+    _legacy: bool = False,
 ) -> dict[str, Any]:
     """Compare matched definitions only. Every task gets one vote regardless of repeats."""
 
@@ -116,7 +143,13 @@ def compare(
         selected = [r for r in rows if agent is None or r.agent == agent]
         if not selected:
             raise ValueError("No results for that agent")
-        return group_by(selected, "task_id")
+        groups = group_by(selected, "task_id")
+        for group in groups.values():
+            if any(row.task_hash != group[0].task_hash for row in group):
+                raise ValueError("Multiple definitions of one task in a comparison")
+            if not _legacy:
+                group.sort(key=lambda r: r.trial)
+        return groups
 
     a, b = subset(before, base), subset(after, candidate)
     changed = []
@@ -125,7 +158,7 @@ def compare(
         if a[tid][0].task_hash != b[tid][0].task_hash:
             changed.append(tid)
             continue
-        old, new = stats(a[tid]), stats(b[tid])
+        old, new = _task_rates(a[tid], _legacy), _task_rates(b[tid], _legacy)
         delta = new["success"] - old["success"]
         rows.append(
             {
@@ -153,9 +186,11 @@ def compare(
         old = total(row[oldkey] for row in rows)
         new = total(row[newkey] for row in rows)
         return {
-            "before": old / len(rows) if old is not None else None,
-            "after": new / len(rows) if new is not None else None,
-            "delta": (new - old) / len(rows) if old is not None and new is not None else None,
+            "before": float(old / len(rows)) if old is not None else None,
+            "after": float(new / len(rows)) if new is not None else None,
+            "delta": float((new - old) / len(rows))
+            if old is not None and new is not None
+            else None,
             "growth": growth(old, new),
         }
 
@@ -171,7 +206,9 @@ def compare(
         "success": pair("before", "after"),
         "time_ms": pair("old_ms", "new_ms"),
         "cost_usd": pair("old_usd", "new_usd"),
-        "tasks": rows,
+        "tasks": [
+            {k: float(v) if isinstance(v, Fraction) else v for k, v in row.items()} for row in rows
+        ],
     }
 
 

@@ -81,3 +81,11 @@ For a public preview, keep development history separate and private. Build a fre
 ## 020 · Identify differences by event pointers
 
 For each task with a lower success rate, show the earliest passing baseline repeat beside the earliest failing candidate repeat. Compare public actions in order. Exclude clocks, administrative events, token counts and any private content. An observed difference is a starting point for debugging. It cannot identify a cause. Keep only indices, kinds, rule categories and task identifiers in portable decisions. Fetch the underlying events only when a reviewer opens a trace.
+
+## Measure repeatability separately from correctness
+
+A task can always fail or produce several acceptable answers. Report both the observed pass count and the share of identical recorded outcomes, separately for each agent and task. Count a group as intermittent only when both a pass and a non-pass were observed. A repeatability check cannot replace a minimum-success gate. Keep single observations visibly unmeasured. Link to real trial numbers and exclude raw answers and traces from the portable summary.
+
+## Separate local candidate publication from hosted stable builds
+
+Only numeric three-part stable tags trigger the hosted draft workflow. A candidate uses the locally verified source, wheel, source distribution and hashes. A two-build comparison and an independent downloaded copy make it possible to identify exactly which bytes were tested. Top-level documents are explicit in the source manifest because a recursive Markdown match can collect local trial reports.

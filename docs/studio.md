@@ -42,3 +42,7 @@ Enter a task name and description, JSON input and reference answer. Use the envi
 ![Suite editor with a portable task definition](images/suite-editor.png)
 
 The browser never imports Python or executes a local command from a task definition. Such adapters are available through explicitly trusted CLI and SDK workflows.
+
+## Inspect repeatability
+
+On a completed run with at least two repeats, choose **Runs → Repeatability**. Filter by agent, mixed verdicts, persistent failures or changed outcomes. Each numbered link opens that exact trial. The JSON download includes all pairs in the run. See the [repeatability guide](stability.md) for definitions and thresholds.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0rc3 · Repeatability and evidence review
+
+- Find mixed results, persistent failures and varying outputs with [repeatability checks](docs/stability.md). Use the same policy from the SDK, CLI or local HTTP API. Studio opens the exact pass or non-pass.
+- Inspect a task from the heatmap and follow the slowest trial in a latency bucket. Link directly to a recorded event. Invalid event links now report the problem.
+- Compare passing rates and costs without rounding a tie into a win. Include unsettled reservations on added tasks and identify effective price changes in the decision brief.
+- Retain known usage on invalid provider responses. Enforce known token subtotals, guard resume transitions inside the lease transaction and check the optional Agents SDK before reserving funds.
+- Reconcile archived trial events, checks, clocks, usage and summary before review. Preserve the original comparison arithmetic for RC1 and RC2 exports. Current decisions use the updated comparison rules.
+- Follow the [English guide](README.en.md) or the [Chinese guide](README.zh-CN.md). The package includes a four-trial demonstration and a verified example of a mixed outcome in an earlier local model run.
+- Stable three-part version tags retain the automatic draft workflow. Candidates use the local [release checklist](docs/release.md).
+- Keep locally generated Markdown reports out of source distributions. The checkout release check rejects unexpected untracked source files.
+
 ## 1.0.0rc2 · Source preview
 
 - Create a small editable project with `evalspindle init`, check the installation with `doctor` and find a deliberate failure from an empty Studio.

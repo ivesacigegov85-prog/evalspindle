@@ -18,12 +18,14 @@ from ..core.analysis import Scenario, analyze
 from ..core.definitions import dump_suite
 from ..core.metrics import check_gate, stats
 from ..core.models import Gate
-from ..core.report import compare_reports
+from ..core.reliability import RepeatPolicy, diagnose_stability
+from ..core.report import Report, compare_reports
 from ..core.safety import PolicyViolation, Redactor
-from ..reports.archive import InconsistentReport
+from ..reports.archive import InconsistentReport, load_archive
 from ..reports.archive import verify as verify_archive
 from ..reports.decision import decision_markdown
 from ..reports.export import money, ms, pct, render, write_reports
+from ..reports.reliability import stability_markdown
 from ..reports.review import ReviewStore
 from ..runners.engine import Engine, Progress
 from ..runners.schedule import scheduled
@@ -469,6 +471,43 @@ def decision(
         b = a if before == after else read_report(store, after)
         result = analyze(a, b, base, candidate, gate=policy, scenario=scenario)
     body = result.model_dump_json(indent=2) + "\n" if fmt == "json" else decision_markdown(result)
+    if output:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("x", encoding="utf-8", newline="\n") as stream:
+            stream.write(body)
+        typer.echo(f"{result.decision.upper()} · {output}")
+    else:
+        typer.echo(body, nl=False)
+    if enforce and result.decision != "pass":
+        raise typer.Exit(1)
+
+
+@app.command("stability")
+@guarded
+def repeatability(
+    ctx: typer.Context,
+    source: str,
+    agent: Annotated[str | None, typer.Option(help="Only check this agent")] = None,
+    min_repeats: Annotated[int, typer.Option(min=2, max=1000)] = 2,
+    max_flaky: Annotated[
+        int, typer.Option(min=0, max=50000, help="Allowed mixed pass/fail pairs")
+    ] = 0,
+    min_agreement: Annotated[
+        float, typer.Option(min=0, max=1, help="Minimum most-common outcome share")
+    ] = 0,
+    enforce: Annotated[bool, typer.Option(help="Exit 1 on block or review")] = False,
+    fmt: Annotated[Literal["markdown", "json"], typer.Option("--format", "-f")] = "markdown",
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Create a new file")] = None,
+):
+    """Find intermittent failures in a run ID or report.json. Check correctness separately."""
+    policy = RepeatPolicy(min_repeats=min_repeats, max_flaky=max_flaky, min_agreement=min_agreement)
+    if source.endswith(".json"):
+        report = load_archive(Path(source))
+    else:
+        with Store(ctx.obj) as store:
+            report = Report.read(store, source)
+    result = diagnose_stability(report, agent, policy=policy)
+    body = result.model_dump_json(indent=2) + "\n" if fmt == "json" else stability_markdown(result)
     if output:
         output.parent.mkdir(parents=True, exist_ok=True)
         with output.open("x", encoding="utf-8", newline="\n") as stream:

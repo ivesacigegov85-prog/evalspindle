@@ -1,0 +1,123 @@
+.repeat-panel {
+  padding-bottom: 0;
+}
+.repeat-panel .panel-top {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.repeat-controls,
+.repeat-filters,
+.repeat-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.repeat-controls {
+  justify-content: space-between;
+  padding: 0 20px 16px;
+}
+.repeat-controls .select {
+  max-width: 100%;
+}
+.repeat-filters button,
+.repeat-links button {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  min-height: 34px;
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 530;
+  background: var(--surface);
+}
+.repeat-filters button[aria-pressed='true'],
+.repeat-filters button:hover,
+.repeat-links button:hover {
+  color: var(--accent-deep);
+  background: var(--accent-faint);
+  border-color: var(--accent);
+}
+.repeat-filters strong {
+  font-variant-numeric: tabular-nums;
+}
+.repeat-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.repeat-rows li {
+  border-top: 1px solid var(--line);
+  padding: 13px 20px;
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(95px, 0.65fr) minmax(230px, auto);
+}
+.repeat-rows strong {
+  font-size: 13px;
+}
+.repeat-rows small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.repeat-task,
+.repeat-verdict {
+  overflow-wrap: anywhere;
+}
+.repeat-flaky {
+  color: var(--orange-ink);
+}
+.repeat-never_passed {
+  color: var(--red-ink);
+}
+.repeat-always_passed {
+  color: var(--green-ink);
+}
+.repeat-links {
+  justify-content: flex-end;
+}
+.repeat-links button {
+  color: var(--accent-deep);
+}
+.repeat-foot,
+.repeat-empty {
+  padding: 16px 20px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1080px) {
+  .repeat-rows li {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  }
+  .repeat-links {
+    grid-column: 1/-1;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 600px) {
+  .repeat-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .repeat-task {
+    grid-column: 1/-1;
+  }
+  .repeat-rate {
+    text-align: right;
+  }
+  .repeat-controls {
+    padding: 0 16px 14px;
+  }
+  .repeat-filters button,
+  .repeat-links button {
+    min-height: 40px;
+  }
+}

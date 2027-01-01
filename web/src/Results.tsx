@@ -5,12 +5,14 @@ import {
   CircleCheck,
   Clock3,
   Coins,
+  Copy,
   FileDown,
   FileText,
   FlaskConical,
   GitCompareArrows,
   Layers3,
   ListChecks,
+  Link2,
   Play,
   Pause,
   RefreshCw,
@@ -35,6 +37,7 @@ import {
   navigate,
   pct,
   request,
+  routeHash,
   runLabel,
   short,
   stamp,
@@ -70,7 +73,9 @@ import {
 } from './ui'
 import { RunTable } from './Dashboard'
 import { AnalysisPanel } from './AnalysisPanel'
-import { Heatmap, Histogram, Radar, Scatter } from './charts'
+import { Histogram, Radar, Scatter } from './charts'
+import { Heatmap } from './Heatmap'
+import { Stability } from './Stability'
 
 function RunSummary({ stats }: { stats: Stats }) {
   const { t } = useStudio()
@@ -348,6 +353,65 @@ function CostExplorer({ items, minimum }: { items: Record<string, Stats>; minimu
   )
 }
 
+function CopyTarget({ value, kind }: { value: string; kind: 'run' | 'event' }) {
+  const { t, notify } = useStudio()
+  const [manual, setManual] = useState(false)
+  const label = kind === 'run' ? t('Copy run ID', '复制运行 ID') : t('Copy event link', '复制事件链接')
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (manual) {
+      input.current?.focus()
+      input.current?.select()
+    }
+  }, [manual])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value)
+      notify(
+        kind === 'run'
+          ? t('Run ID copied', '已复制运行 ID')
+          : t('Event link copied. It opens in this Studio.', '已复制事件链接，可在当前工作台打开。'),
+      )
+    } catch {
+      setManual(true)
+      notify(t('Copy the selected text manually.', '请手动复制所选文本。'))
+    }
+  }
+  return manual ? (
+    <input
+      className="copy-target"
+      aria-label={label}
+      readOnly
+      ref={input}
+      value={value}
+      onBlur={() => setManual(false)}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setManual(false)
+      }}
+    />
+  ) : (
+    <button
+      type="button"
+      className="link copy-target"
+      aria-label={kind === 'run' ? label + ' ' + short(value) : label}
+      title={label}
+      onClick={copy}
+    >
+      {kind === 'run' ? (
+        <>
+          <code className="mono">{short(value)}</code>
+          <Copy size={14} aria-hidden />
+        </>
+      ) : (
+        <>
+          <Link2 size={14} aria-hidden />
+          {label}
+        </>
+      )}
+    </button>
+  )
+}
+
 function RunDetail({ id }: { id: string }) {
   const { t, runs, lang, newRun, refresh } = useStudio()
   const status = runs.find((r) => r.id === id)?.status
@@ -382,8 +446,7 @@ function RunDetail({ id }: { id: string }) {
         subtitle={
           <div className="inline wrap">
             <Status value={r.status} />
-            <span className="mono">{short(r.id)}</span> · {stamp(r.created, lang, true)} ·{' '}
-            {plan.suite.name}
+            <CopyTarget kind="run" value={r.id} /> · {stamp(r.created, lang, true)} · {plan.suite.name}
           </div>
         }
       >
@@ -429,10 +492,11 @@ function RunDetail({ id }: { id: string }) {
       )}
       {r.results.length > 0 && (
         <div className="two-panels">
-          <Histogram trials={r.results} />
-          <Heatmap trials={r.results} />
+          <Histogram report={r} />
+          <Heatmap report={r} />
         </div>
       )}
+      {r.status === 'completed' && plan.repeats > 1 && <Stability key={r.id} report={r} />}
       <TrialTable report={r} />
       <details className="panel disclosure">
         <summary>
@@ -512,13 +576,17 @@ function promptTitle(k: string, t: Translate) {
   return types[k] ? t(...types[k]) : k
 }
 function Replay({
+  run,
   trial,
   weights,
   sequence,
+  failed,
 }: {
+  run: string
   trial: Trial
   weights?: Plan['weights']
   sequence?: number
+  failed: boolean
 }) {
   const { t } = useStudio()
   const dimensions = dimensionLabels(t)
@@ -535,6 +603,13 @@ function Replay({
   const active = useRef<HTMLButtonElement>(null)
   const event = trial.events[step],
     last = trial.events.length - 1
+  const missing = sequence !== undefined && !trial.events.some((e) => e.seq === sequence)
+  const path = tracePath(trial.agent, trial.task_id, trial.trial)
+  const hash = event ? routeHash('traces', run, ...path, event.seq) : null
+  useEffect(() => {
+    if (!hash || playing || missing || !window.location.hash.startsWith('#/traces')) return
+    window.history.replaceState(window.history.state, '', hash + (failed ? '/failures' : ''))
+  }, [hash, failed, playing, missing])
   useEffect(() => {
     if (!playing) return
     if (step >= last) {
@@ -551,7 +626,18 @@ function Replay({
     play(false)
     seek(index)
   }
-  if (!event) return <Empty title={t('No recorded events', '暂无执行事件')} />
+  if (!event || !hash) return <Empty title={t('No recorded events', '暂无执行事件')} />
+  if (missing)
+    return (
+      <Empty
+        title={t('Event not found in this trial', '此试次中没有对应的事件')}
+        action={
+          <Button onClick={() => navigate('traces', run, ...path)}>
+            {t('Open recorded trial', '打开已记录的试次')}
+          </Button>
+        }
+      />
+    )
   return (
     <div className="stack tight">
       <Panel
@@ -622,9 +708,15 @@ function Replay({
               <h3>{promptTitle(event.kind, t)}</h3>
               <span className="mono muted">#{event.seq}</span>
             </div>
-            <p className="mono muted">
-              {event.at} · {t('Attempt', '尝试')} {event.attempt}
-            </p>
+            <div className="event-meta between wrap">
+              <p className="mono muted">
+                {event.at} · {t('Attempt', '尝试')} {event.attempt}
+              </p>
+              <CopyTarget
+                kind="event"
+                value={window.location.origin + window.location.pathname + hash}
+              />
+            </div>
             <Code value={event.data} copy />
           </div>
         </div>
@@ -703,16 +795,19 @@ function Replay({
 export function Traces({ parts }: { parts: string[] }) {
   const { t, finished } = useStudio()
   const [run = finished[0]?.id, agent, task, trial, sequence] = parts
-  const { data: r, error } = useRemote<Report>(run ? 'runs/' + run + '?lite=true' : null)
+  const { data: r, error } = useRemote<Report>(
+    run ? 'runs/' + encodeURIComponent(run) + '?lite=true' : null,
+  )
   const chosen =
-    r?.results.find(
-      (row) => row.task_id === task && row.agent === agent && String(row.trial) === trial,
-    ) ||
-    r?.results.find((row) => row.status !== 'passed') ||
-    r?.results[0]
+    agent !== undefined
+      ? r?.results.find(
+          (row) => row.task_id === task && row.agent === agent && String(row.trial) === trial,
+        )
+      : r?.results.find((row) => row.status !== 'passed') || r?.results[0]
   const key = chosen ? tracePath(chosen.agent, chosen.task_id, chosen.trial).join('/') : ''
   const detail = useRemote<Trial>(key ? 'runs/' + run + '/trials/' + key : null)
-  const [failed, onlyFailed] = useState(false)
+  const [filter, onlyFailed] = useState(parts.length >= 5 && parts.at(-1) === 'failures')
+  const failed = filter && chosen?.status !== 'passed'
   return (
     <div className="stack">
       <Header
@@ -732,21 +827,35 @@ export function Traces({ parts }: { parts: string[] }) {
         <NoRuns />
       ) : !r ? (
         <Busy error={error} />
+      ) : !chosen ? (
+        <Empty
+          title={
+            agent !== undefined
+              ? t('Trial not found in this run', '此运行中没有对应的试次')
+              : t('No recorded trials', '暂无试次记录')
+          }
+          action={
+            r.results.length > 0 && (
+              <Button onClick={() => navigate('traces', run)}>
+                {t('Browse recorded trials', '查看已有试次')}
+              </Button>
+            )
+          }
+        />
       ) : (
         <>
           <div className="panel toolbar trace-picker">
             <RunSelect
-              runs={finished}
+              runs={finished.some((item) => item.id === r.id) ? finished : [r, ...finished]}
               value={run}
-              onChange={(id) => {
-                onlyFailed(false)
-                navigate('traces', id)
-              }}
+              onChange={(id) => navigate('traces', id)}
             />
             <Select
               value={key}
               aria-label={t('Select trial', '选择试次')}
-              onChange={(e) => navigate('traces', run, ...e.target.value.split('/'))}
+              onChange={(e) =>
+                navigate('traces', run, ...e.target.value.split('/'), ...(failed ? ['failures'] : []))
+              }
             >
               {r.results
                 .filter((row) => !failed || row.status !== 'passed')
@@ -765,11 +874,10 @@ export function Traces({ parts }: { parts: string[] }) {
                 checked={failed}
                 disabled={!r.summary.failed}
                 onChange={(e) => {
-                  onlyFailed(e.target.checked)
-                  if (e.target.checked) {
+                  if (e.target.checked && chosen.status === 'passed') {
                     const x = r.results.find((row) => row.status !== 'passed')
-                    if (x) navigate('traces', run, ...tracePath(x.agent, x.task_id, x.trial))
-                  }
+                    if (x) navigate('traces', run, ...tracePath(x.agent, x.task_id, x.trial), 'failures')
+                  } else onlyFailed(e.target.checked)
                 }}
               />
               {t('Failures only', '仅失败')}
@@ -778,9 +886,11 @@ export function Traces({ parts }: { parts: string[] }) {
           {detail.data ? (
             <Replay
               key={run + '/' + key}
+              run={run}
+              failed={failed}
               trial={detail.data}
               weights={r.manifest.plan.weights}
-              sequence={Number(sequence)}
+              sequence={sequence && sequence !== 'failures' ? Number(sequence) : undefined}
             />
           ) : (
             <Busy error={detail.error} />
@@ -1086,12 +1196,14 @@ function EvidenceSide({
 
 export function Compare({ parts }: { parts: string[] }) {
   const { t, finished, prefs } = useStudio()
+  // A link from another database must never silently compare a different run.
   const initial =
-    finished.find((r) => r.id === parts[0]) ||
-    finished.find((r) => Object.keys(r.summary.agents).length > 1) ||
-    finished[0]
-  const [left, setLeft] = useState(initial?.id || ''),
-    [right, setRight] = useState(parts[2] || initial?.id || '')
+    parts[0] ||
+    finished.find((r) => Object.keys(r.summary.agents).length > 1)?.id ||
+    finished[0]?.id ||
+    ''
+  const [left, setLeft] = useState(initial),
+    [right, setRight] = useState(parts[2] || initial)
   const [base, pickBase] = useState(parts[1] || ''),
     [candidate, pickCandidate] = useState(parts[3] || ''),
     [filter, set] = useState(['down', 'up'].includes(parts[4]) ? parts[4] : 'all')
@@ -1109,16 +1221,19 @@ export function Compare({ parts }: { parts: string[] }) {
     candidate: after,
     gate: { min_success: prefs.threshold / 100, max_cost_growth: prefs.costGrowth / 100 },
   }
-  const { data: diff, error } = useRemote<Diff>(a && b ? 'compare' : null, selection)
+  const activePair = lhs.includes(before) && rhs.includes(after)
+  const { data: diff, error } = useRemote<Diff>(activePair ? 'compare' : null, selection)
   const f =
     diff?.tasks
       .filter((x) => filter === 'all' || (filter === 'down' ? x.delta < 0 : x.delta > 0))
       .sort((x, y) => x.delta - y.delta) || []
-  const activePair = !!(a && b && before && after)
   useEffect(() => {
     if (!activePair || !window.location.hash.startsWith('#/compare')) return
-    const route = ['compare', left, before, right, after, filter].map(encodeURIComponent).join('/')
-    window.history.replaceState(window.history.state, '', '#/' + route)
+    window.history.replaceState(
+      window.history.state,
+      '',
+      routeHash('compare', left, before, right, after, filter),
+    )
   }, [activePair, left, before, right, after, filter])
   const sa = a?.summary.agents[before],
     sb = b?.summary.agents[after]
@@ -1170,7 +1285,18 @@ export function Compare({ parts }: { parts: string[] }) {
         <NewButton />
       </Header>
       {!activePair || !sa || !sb ? (
-        <NoRuns />
+        parts.length ? (
+          <Empty
+            title={t('Comparison unavailable', '对比不可用')}
+            body={t(
+              'A linked run or agent is missing from the loaded results. Open Runs to load older results or choose a new comparison.',
+              '当前加载的结果中没有链接指定的运行或智能体。请在运行记录中加载历史结果，或重新选择对比项。',
+            )}
+            action={<Button onClick={() => navigate('runs')}>{t('Open runs', '查看运行记录')}</Button>}
+          />
+        ) : (
+          <NoRuns />
+        )
       ) : (
         <>
           <div className="panel compare-picks">
@@ -1301,17 +1427,36 @@ export function Compare({ parts }: { parts: string[] }) {
                 </details>
               )}
               <div className="legend-bar">
-                <span>
-                  <i className="dot main" />A · {localName(before)} · {pct(sa.success)}
-                </span>
-                <span>
-                  <i className="dot good" />B · {localName(after)} · {pct(sb.success)}
-                </span>
-                <small>{t('Full runs, including unmatched tasks', '完整运行，含未匹配任务')}</small>
+                {[
+                  { name: before, id: left },
+                  { name: after, id: right },
+                ].map(({ name, id }, i) => (
+                  <a key={i} href={routeHash('runs', id)}>
+                    <i className={'dot ' + (i ? 'good' : 'main')} />
+                    {i ? 'B' : 'A'} · {localName(name)} · <code>{short(id)}</code>
+                    <ArrowUpRight size={14} aria-hidden />
+                  </a>
+                ))}
+                <small>{t('Full runs include unmatched tasks', '完整运行包含未匹配任务')}</small>
               </div>
               <div className="two-panels">
                 <Radar a={sa} b={sb} />
                 <Scatter
+                  matched={{
+                    count: diff.matched,
+                    points: [
+                      {
+                        name: 'A · ' + localName(before),
+                        quality: diff.success.before,
+                        cost: diff.cost_usd.before,
+                      },
+                      {
+                        name: 'B · ' + localName(after),
+                        quality: diff.success.after,
+                        cost: diff.cost_usd.after,
+                      },
+                    ],
+                  }}
                   points={[
                     { name: 'A · ' + localName(before), quality: sa.success, cost: sa.mean_usd },
                     { name: 'B · ' + localName(after), quality: sb.success, cost: sb.mean_usd },

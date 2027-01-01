@@ -1,0 +1,26 @@
+{
+  "engine": "1.0.0rc3",
+  "python": "3.12.14",
+  "platform": "Windows",
+  "evidence": {
+    "1.0.0rc1": {
+      "reports": 10,
+      "trials": 202,
+      "identical_exports": 60,
+      "identical_replays": 202
+    },
+    "1.0.0rc2": {
+      "reports": 4,
+      "trials": 38,
+      "identical_exports": 24,
+      "identical_replays": 38
+    },
+    "1.0.0rc3": {
+      "reports": 2,
+      "trials": 252,
+      "identical_exports": 12,
+      "identical_replays": 252
+    }
+  },
+  "identical_decision_bytes": 1376
+}

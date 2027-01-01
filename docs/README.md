@@ -7,6 +7,7 @@ Start with a short test and keep the exported JSON as evidence. Move to a custom
 | Install and run the offline walkthrough | [Five-minute quickstart](quickstart.md) · [中文指南](quickstart.zh-CN.md) |
 | See a failure in one minute | [Captioned tour and bilingual transcript](walkthrough.md) |
 | Inspect losses, sampling sensitivity and costs | [Decision brief](analysis.md) |
+| Identify intermittent failures and replay a specific trial | [Repeatability checks](stability.md) |
 | Try the workflow on a real project | [Team pilot and worksheet](pilot.md) |
 | Use the visual workspace | [Studio guide](studio.md) |
 | Embed the runner or consume progress | [Python SDK](sdk.md) |

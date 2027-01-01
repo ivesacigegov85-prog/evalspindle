@@ -6,7 +6,7 @@ import asyncio
 from time import perf_counter
 from typing import Any
 
-from ..adapters.providers import InvalidAnswer, credential, message
+from ..adapters.providers import InvalidAnswer, message, preflight
 from ..adapters.registry import Registry
 from ..core.metrics import aggregate_usage
 from ..core.models import (
@@ -84,7 +84,7 @@ class Trial:
         reservation = 0
         entry = None
         if agent.network:
-            credential(agent)
+            preflight(agent)
             if self.redact.clean(turn.model_dump()) != turn.model_dump():
                 raise PolicyViolation("Possible sensitive data in remote input")
         if card and max(rates(card)) > 0:
@@ -127,7 +127,7 @@ class Trial:
             except InvalidAnswer as exc:
                 invalid = exc
                 reply = Reply(usage=exc.usage)
-            if not isinstance(reply, Reply) or len(canonical(reply).encode()) > 1_000_000:
+            if not isinstance(reply, Reply):
                 raise AgentError("Adapter must return a bounded Reply")
         except BaseException:
             self.usage.append(Usage())
@@ -136,7 +136,9 @@ class Trial:
             raise
         u = reply.usage
         self.usage.append(u)
-        self.tokens += u.tokens or 0
+        # Even partial counters constrain the remaining budget. Keep the original
+        # fields intact so a missing measurement stays unknown in the report.
+        self.tokens += (u.input_tokens or 0) + (u.output_tokens or 0)
         fee = estimate(card, u)
         self.emit(
             "usage",
@@ -163,6 +165,10 @@ class Trial:
             if invalid.public is not None:
                 self.emit("output", invalid.public)
             raise invalid
+        # A bounded transport may still return more visible data than a trial can retain.
+        # Reject it before dispatching tools or recording output, after accounting for usage.
+        if len(canonical(reply).encode()) > 1_000_000:
+            raise AgentError("Adapter must return a bounded Reply")
         return reply
 
     async def execute(self, workspace: Workspace) -> None:

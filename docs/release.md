@@ -4,12 +4,14 @@ A release requires a maintainer decision. None of the local checks below publish
 
 ## 1. Freeze the candidate
 
-- Select one Python-compatible version. Update `pyproject.toml`, `evalspindle/__init__.py`, `web/package.json`, lockfiles, both READMEs and [the change log](../CHANGELOG.md). The web version must normalize to the same version under Python packaging rules.
+- Select one Python-compatible version. Update `pyproject.toml`, `evalspindle/__init__.py`, `web/package.json`, lockfiles, the README files and [the change log](../CHANGELOG.md). The web version must normalize to the same version under Python packaging rules.
 - Review breaking changes, the storage migration path, current model documentation, effective pricing dates, third-party notices, action revisions and base image digests.
 - Run the [contributor checks](../CONTRIBUTING.md), the [offline gate example](ci.md) and `python scripts/check_docs.py --exercise`. Confirm all required platforms and dependencies in [verification](verification.md). Record any missing evidence.
 - Inspect actual UI screenshots and regenerated schemas. Keep reports free of personal data. Verify the Git tree contains no credentials, model weights, browser build outputs, databases or traces.
 
 ## 2. Build both artifacts
+
+Use an isolated checkout. The source manifest lists top-level documents explicitly. Reports under `artifacts/` stay out of the source distribution. When Git metadata is present, the release checker rejects any untracked source member except generated Studio assets and package metadata. Inspect the generated assets and compare a second build before upload.
 
 With uv, Node and pnpm installed, run these commands from the checkout root. Use a clean output directory for every version.
 
@@ -19,7 +21,7 @@ pnpm --dir web install --frozen-lockfile
 pnpm --dir web check
 pnpm --dir web build
 uv run --no-sync python -m build --no-isolation
-uv run --no-sync python scripts/check_release.py --tag v1.0.0rc2
+uv run --no-sync python scripts/check_release.py --tag v1.0.0rc3
 ```
 
 Use the actual candidate tag for the last argument. The build creates a source archive and then builds its wheel from that archive. The verification script checks versions, file integrity, the Python typing marker, Studio assets, task packs, development materials and exclusions. The script writes `dist/SHA256SUMS`. The Docker build also checks for `py.typed` and a nonempty Studio entry point inside the installed package. Recompute digests after any rebuild. Compare the downloaded files with a trusted copy of the checksums.
@@ -32,9 +34,9 @@ Leave the checkout or change to a new directory. Create a fresh virtual environm
 
 ```sh
 python -m venv isolated
-isolated/bin/python -m pip install /path/to/dist/evalspindle-1.0.0rc2-py3-none-any.whl
+isolated/bin/python -m pip install /path/to/dist/evalspindle-1.0.0rc3-py3-none-any.whl
 isolated/bin/evalspindle --db :memory: run core --quiet --min-success 1
-isolated/bin/python -m pip install "/path/to/dist/evalspindle-1.0.0rc2-py3-none-any.whl[web]"
+isolated/bin/python -m pip install "/path/to/dist/evalspindle-1.0.0rc3-py3-none-any.whl[web]"
 isolated/bin/evalspindle studio
 ```
 
@@ -85,6 +87,8 @@ Also run `python -I scripts/check_controls.py` with the installed interpreter. I
 
 ## 4. Review the draft
 
-The [tag workflow](../.github/workflows/release.yml) calls the verification matrix, checks the package version against the pushed `v*` tag, builds artifacts, verifies an isolated install and creates a **draft** GitHub release. Only the draft job requests write permission. An authorized maintainer controls tag creation, hosted runner costs, repository visibility and any subsequent publication. No PyPI, npm or container registry publication step is configured.
+The [tag workflow](../.github/workflows/release.yml) selects stable `vX.Y.Z` tags with [GitHub's tag filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#filter-pattern-cheat-sheet). It calls the verification matrix, checks the package version, builds artifacts, verifies an isolated install and creates a **draft** GitHub release. Only the draft job requests write permission. An authorized maintainer controls tag creation, hosted runner costs, repository visibility and any subsequent publication. No PyPI, npm or container registry publication step is configured.
+
+For a locally validated candidate such as `v1.0.0rc3`, pin the reviewed commit and mark the GitHub release **pre-release**. The tag filter excludes these candidates. Attach the wheel, source distribution and `SHA256SUMS` from the verified build. State which platforms were tested. Check the tag target and download the public assets to verify the hashes again. The separate verification workflow still runs on normal pushes to main and pull requests.
 
 Compare checksums and test reports, inspect generated release notes, mark candidates as prereleases and identify known limitations. If any gate fails, keep the draft unpublished. Fix the source and use a fresh version for a changed distributed artifact. Do not move published tags. For rollback, preserve database backups, revert to a reviewed prior package and retest without writing newer schemas to the only copy of stored evidence.

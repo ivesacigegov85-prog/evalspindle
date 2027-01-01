@@ -49,3 +49,7 @@ evalspindle analyze artifacts/base/report.json artifacts/change/report.json --mi
 The success floor and per-task decline limit block. A cost increase above 30% is a warning unless promoted with `--fail-on-warning`. Use `--require-cost` when incomplete billing must block. The [decision policy](analysis.md) also calls for review when definitions disappear or change. Select new output paths for subsequent builds. The [team pilot](pilot.md) includes a local passing control and a deliberately blocked one.
 
 Do not run arbitrary external agents, plugins or untrusted repository code with secrets. Do not auto-approve network quotes. Hosted CI minutes, storage and model charges are separate costs. The workflow uses [pinned actions and restricted permissions](https://docs.github.com/en/actions/reference/security/secure-use). A [skipped workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/skipping-workflow-runs) provides no validation and may leave a required status pending.
+
+## Catch intermittent failures
+
+Run the success gate on repeated trials first. Check the same JSON in a subsequent step with `evalspindle stability artifacts/core/report.json --min-repeats 3 --max-flaky 0 --enforce`. Use `--repeats 3` on the original run. This adds no inference calls. A review or block fails the step. Read the [policy reference](stability.md) before requiring identical output.

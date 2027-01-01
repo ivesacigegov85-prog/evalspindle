@@ -100,7 +100,7 @@ $run = Get-Content -Raw -Encoding UTF8 artifacts/new/report.json | ConvertFrom-J
 若从 Git 源码直接安装，默认只含 Python 核心。需要网页时参考[构建说明](deployment.md)。随本地交付包提供的 wheel 已打包网页资源，可在交付包根目录执行以下命令，无需安装 Node。
 
 ```powershell
-.\.venv-eval\Scripts\python.exe -m pip install "./dist/evalspindle-1.0.0rc2-py3-none-any.whl[web]" --force-reinstall
+.\.venv-eval\Scripts\python.exe -m pip install "./dist/evalspindle-1.0.0rc3-py3-none-any.whl[web]" --force-reinstall
 & $evalcli studio --demo
 ```
 

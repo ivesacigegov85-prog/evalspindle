@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0rc3",
+  "platform": "Windows",
+  "python": "3.12.14",
+  "processor": "AMD64",
+  "backend": "SQLite",
+  "tasks": 36,
+  "agents": [
+    "reference",
+    "quick",
+    "legacy"
+  ],
+  "repeats": 10,
+  "concurrency": 8,
+  "trials": 1080,
+  "passed": 900,
+  "errors": 0,
+  "outcome_agreement": 1.0,
+  "wall_s": 13.6479,
+  "trials_per_second": 79.13,
+  "mean_ms": 49.372,
+  "p95_ms": 95.9119,
+  "restore_s": 0.7149,
+  "db_bytes": 6070272,
+  "report_bytes": 8312642,
+  "api_usd": 0.0
+}

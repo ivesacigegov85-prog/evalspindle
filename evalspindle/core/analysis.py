@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
+from fractions import Fraction as Ratio
 from math import fsum
 from random import Random
 from typing import Literal, Self
@@ -10,7 +10,7 @@ from typing import Literal, Self
 from pydantic import Field, model_validator
 
 from .divergence import Loss, regression_details
-from .metrics import check_gate, group_by, stats
+from .metrics import check_gate, decimal_total, group_by, stats
 from .models import Fraction, Gate, Id, Result, Strict
 from .report import Report, compare_reports
 
@@ -112,12 +112,11 @@ def _side(
     if mean is not None and scenario.monthly_trials is not None:
         # Rebuild from the recorded per-trial decimal amounts. A 0.1 + 0.2 rounding
         # artifact must not put an exactly-on-budget workload over its cap.
-        amount = sum(Decimal(str(row.cost_usd)) for row in results)
-        projected = float(amount * scenario.monthly_trials / len(results))
+        amount = decimal_total(row.cost_usd for row in results if row.cost_usd is not None)
+        forecast = amount * scenario.monthly_trials / len(results)
+        projected = float(forecast)
         if scenario.monthly_cap_usd is not None:
-            within = amount * scenario.monthly_trials <= Decimal(
-                str(scenario.monthly_cap_usd)
-            ) * len(results)
+            within = forecast <= Ratio(str(scenario.monthly_cap_usd))
     return Side(
         run_id=report.id,
         agent=name,
@@ -156,9 +155,6 @@ def analyze(
     scenario: Scenario | None = None,
 ) -> Analysis:
     """Compare unchanged tasks, recompute the gate and test an optional workload scenario."""
-    before.require_complete()
-    if before is not after:
-        after.require_complete()
     scenario = scenario or Scenario()
     policy = gate or Gate()
     diff = compare_reports(before, after, base, candidate)
@@ -180,7 +176,9 @@ def analyze(
         review.append("unknown_spend")
     if scenario.require_continuity and (diff["removed"] or diff["changed"]):
         review.append("incomplete_baseline")
-    if current.held_usd:
+    # Forecasts use paired tasks only. An unresolved reservation on a newly added
+    # or edited task still belongs to the candidate under review.
+    if any(row.held_usd for row in b):
         review.append("unsettled_spend")
     if baseline.run_id == current.run_id and baseline.agent == current.agent:
         review.append("same_selection")

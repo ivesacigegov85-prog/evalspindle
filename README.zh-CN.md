@@ -2,9 +2,9 @@
 
 **像测试软件一样测试智能体。** 用同一份任务比较 Agent、模型和提示词，用可检查的结果决定是否发布。
 
-[English](README.md) · [五分钟上手](docs/quickstart.zh-CN.md) · [技术文档](docs/README.md) · [验收指南](docs/acceptance.zh-CN.md) · [验证记录](docs/verification.md) · [项目调研](COMPETITOR_ANALYSIS.md)
+[English](README.en.md) · [项目首页](README.md) · [五分钟上手](docs/quickstart.zh-CN.md) · [技术文档](docs/README.md) · [验收指南](docs/acceptance.zh-CN.md) · [验证记录](docs/verification.md) · [项目调研](COMPETITOR_ANALYSIS.md)
 
-**1.0.0rc2 源码预览版** · Python 3.11+ · MIT · 默认本地运行
+**1.0.0rc3 发布候选版** · Python 3.11+ · MIT · 默认本地运行 · [下载安装包](https://github.com/ivesacigegov85-prog/evalspindle/releases)
 
 内置 36 项原创合成任务，首次体验无需 API Key。Python 引擎、CLI 和可选的中英文工作台共用相同的任务、评分和报告格式。
 
@@ -52,6 +52,19 @@ cd ..
 ```
 
 修复后应为 3/3，通过率提高 33.33 个百分点。Python Agent 未提供用量，费用保持不可用。工作台的「对比分析」可以查看每项退化的首个可见差异，也能按业务量和费用上限导出决策摘要。
+
+## 定位偶发失败
+
+```sh
+python -m examples.repeats
+evalspindle stability artifacts/repeats/report.json --enforce
+```
+
+示例会在第 2 次故意漏算一批，实际得到 31，正确值为 42。4 次中有 3 次通过，第二条命令应返回退出码 1。用示例打印的回放命令，或在工作台打开该次运行的「重复运行诊断」，直接查看首次通过与首次未通过的记录。
+
+一致率和正确率需要分开看。每次都算错也可能得到 100% 一致率，因此应同时设置 `--min-success`。只有一条记录时，一致率显示为不可用。详见[诊断规则与示例](docs/stability.md)。
+
+[查看中文移动端截图](docs/images/stability-zh-mobile.png) · [查看真实本地模型记录的诊断表](docs/evidence/rc3-stability.md)
 
 ## 启动工作台
 

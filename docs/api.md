@@ -53,6 +53,7 @@ print(call(f"runs/{run_id}")["summary"]["success"])
 | POST `/runs/{id}/pause` | Empty JSON object, 202 when the request is accepted |
 | GET `/runs/{id}?lite=false` | Report. Lite mode excludes trial snapshots and events |
 | GET `/runs/{id}/trials/{agent}/{task}/{trial}` | One recorded trial, one-based repeat number |
+| GET `/runs/{id}/stability` | [Repeatability](stability.md) for a completed run. Optional `agent`, `min_repeats` (2–1000), `max_flaky` (0–50000), `min_agreement` (0–1). Returns 422 for an incomplete run or unknown agent. |
 | GET `/runs/{id}/reports/{fmt}` | Attachment in html, markdown, json, csv, junit or github format |
 | POST `/compare` | `{"before":"ID","after":"ID","base":"reference","candidate":"quick","gate":{"max_drop":0}}` |
 | POST `/analysis?fmt=json` | Same selection, with an optional scenario. Returns a typed decision including coverage, losses, interval and projections. |

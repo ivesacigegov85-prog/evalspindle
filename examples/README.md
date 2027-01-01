@@ -27,3 +27,7 @@ evalspindle run -c examples/judge-pair.yaml --quote
 ```
 
 See [the two-model and tool protocol experiments](../docs/local-models.md) for CPU-only inference. Use [the adapter guide](../docs/adapters.md) for integrating an existing agent. Never put a real credential in these files.
+
+## Reproduce a mixed verdict
+
+Run `python -m examples.repeats` from the checkout root. The second request intentionally drops a batch. Follow the printed commands to [diagnose the failure](../docs/stability.md) and replay trial 2. The enforced stability gate should exit 1.

@@ -108,3 +108,7 @@ Supply `base` and `candidate` for reports with more than one agent. `compare(bef
 Use `analyze` to apply a fresh policy to completed reports. Serialize its typed result with `model_dump_json()`. The [analysis guide](analysis.md) covers the interval, workload assumptions and cases requiring review. To inspect a specific pair of repeats, use `first_difference(before_result, after_result)` on the same task definition. The returned pointers identify public events in those results. A null return means the compared events match.
 
 For external models, present `engine.quote(plan)` to the operator before requesting approval. Pass the reviewed approval string via `approval=` only after explicit consent. Do not automatically copy it into the execution path. See [pricing](pricing.md), [adapters](adapters.md) and [the runnable SDK example](../examples/quickstart.py).
+
+## Repeatability
+
+Call `diagnose_stability(report, agent=None, policy=RepeatPolicy())` on a complete report. The [repeatability guide](stability.md) shows how to select an agent, check a minimum number of repeats and distinguish varying outputs from varying correctness.

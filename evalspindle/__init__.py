@@ -1,6 +1,6 @@
 """EvalSpindle public SDK."""
 
-__version__ = "1.0.0rc2"
+__version__ = "1.0.0rc3"
 
 from .adapters.registry import Registry
 from .benchmarks.catalog import builtin
@@ -23,6 +23,7 @@ from .core.models import (
     Turn,
     Usage,
 )
+from .core.reliability import RepeatPolicy, StabilityReport, TaskStability, diagnose_stability
 from .core.report import Report, compare_reports
 from .core.workspace import Tool
 from .runners.engine import Engine, Progress
@@ -41,13 +42,16 @@ __all__ = [
     "Price",
     "Progress",
     "Registry",
+    "RepeatPolicy",
     "Reply",
     "Report",
     "Rule",
     "Scenario",
+    "StabilityReport",
     "Store",
     "Suite",
     "Task",
+    "TaskStability",
     "Tool",
     "Turn",
     "Usage",
@@ -56,6 +60,7 @@ __all__ = [
     "check_gate",
     "compare",
     "compare_reports",
+    "diagnose_stability",
     "dump_suite",
     "first_difference",
     "load_suite",
