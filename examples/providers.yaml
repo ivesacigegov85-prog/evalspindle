@@ -1,0 +1,15 @@
+# QUOTE ONLY unless you explicitly elect to pay the selected providers.
+label: Text transport comparison
+suite: tag-scan
+agents:
+  - {name: responses, adapter: openai, model: gpt-6-luna}
+  - {name: sdk, adapter: openai-agents, model: gpt-6-luna}
+  - {name: messages, adapter: anthropic, model: claude-haiku-4-5}
+  - {name: generate, adapter: gemini, model: gemini-3.5-flash-lite}
+concurrency: 1
+repeats: 1
+run_usd: 0.10
+daily_usd: 0.25
+gate:
+  min_success: 0.90
+  require_cost: true

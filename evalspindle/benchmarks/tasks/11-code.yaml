@@ -1,0 +1,149 @@
+schema_version: 1
+name: Code
+tasks:
+- id: code-clamp
+  name: Implement a clamp
+  version: '1.0'
+  category: code
+  description: Clamp x to the inclusive range low through high. Return only a single Python arithmetic
+    expression using x, low, high. Allowed operators are +, -, *, /, //, % and calls to min, max, abs
+    or round. No Markdown.
+  input:
+    op: code-clamp
+    params:
+    - x
+    - low
+    - high
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: min(high, max(low, x))
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: unit
+    label: All numeric unit cases
+    value:
+    - args:
+        x: -1
+        low: 0
+        high: 9
+      expected: 0
+    - args:
+        x: 4
+        low: 2
+        high: 8
+      expected: 4
+    - args:
+        x: 11
+        low: 0
+        high: 8
+      expected: 8
+    - args:
+        x: 5
+        low: 5
+        high: 5
+      expected: 5
+  - kind: length
+    maximum: 500
+    dimension: adherence
+    label: One bounded solution
+  cleanup: discard
+- id: code-gap
+  name: Implement absolute distance
+  version: '1.0'
+  category: code
+  description: Return the unsigned distance between x and y. Return only a single Python arithmetic
+    expression using x, y. Allowed operators are +, -, *, /, //, % and calls to min, max, abs or round.
+    No Markdown.
+  input:
+    op: code-gap
+    params:
+    - x
+    - y
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: abs(x - y)
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: unit
+    label: All numeric unit cases
+    value:
+    - args:
+        x: -4
+        y: 3
+      expected: 7
+    - args:
+        x: 7
+        y: 1
+      expected: 6
+    - args:
+        x: 2
+        y: 2
+      expected: 0
+  - kind: length
+    maximum: 500
+    dimension: adherence
+    label: One bounded solution
+  cleanup: discard
+- id: code-triangle
+  name: Implement a triangular number
+  version: '1.0'
+  category: code
+  description: Return the sum of integers 1 through n, with zero for n=0. Return only a single Python
+    arithmetic expression using n. Allowed operators are +, -, *, /, //, % and calls to min, max, abs
+    or round. No Markdown.
+  input:
+    op: code-triangle
+    params:
+    - n
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: n * (n + 1) // 2
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: unit
+    label: All numeric unit cases
+    value:
+    - args:
+        n: 0
+      expected: 0
+    - args:
+        n: 1
+      expected: 1
+    - args:
+        n: 5
+      expected: 15
+    - args:
+        n: 12
+      expected: 78
+  - kind: length
+    maximum: 500
+    dimension: adherence
+    label: One bounded solution
+  cleanup: discard

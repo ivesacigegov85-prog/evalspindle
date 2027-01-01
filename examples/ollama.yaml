@@ -1,0 +1,30 @@
+# Two local protocols, one model. Use an isolated, cloud-disabled Ollama instance.
+suite:
+  name: Loopback protocol smoke
+  tasks:
+    - id: return-label
+      name: Return the synthetic label
+      description: 'Reply with exactly {"final":"plum"}. Copy the label. Do not add text.'
+      input: {label: plum}
+      expected: plum
+      limits: {timeout_s: 180, max_calls: 1, max_tokens: 2048, max_usd: 0}
+agents:
+  - name: native
+    adapter: ollama
+    model: qwen2.5:0.5b
+    max_output_tokens: 64
+  - name: chat
+    adapter: compatible
+    model: qwen2.5:0.5b
+    endpoint: http://127.0.0.1:11434/v1
+    max_output_tokens: 64
+    price:
+      input: 0
+      output: 0
+      cached: 0
+      write: 0
+      as_of: "2027-01-01"
+      source: Local CPU process with cloud features disabled
+run_usd: 0
+daily_usd: 0
+concurrency: 1

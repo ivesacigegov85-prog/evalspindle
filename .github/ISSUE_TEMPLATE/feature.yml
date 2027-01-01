@@ -1,0 +1,23 @@
+name: Feature proposal
+description: Suggest a capability or a community task.
+title: "[Proposal] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: decision
+    attributes:
+      label: What decision would this help you make?
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Smallest example and acceptance criteria
+      description: Include how a developer could verify the outcome offline.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Dependencies, cost, privacy and licensing
+      description: Mention any network access, data origin, new dependencies or credentials required.

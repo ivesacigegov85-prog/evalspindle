@@ -1,0 +1,155 @@
+schema_version: 1
+name: Tools
+tasks:
+- id: meter-total
+  name: Calculate a meter reading
+  version: '1.0'
+  category: tools
+  description: Call calculate exactly once with the provided expression and variables. Return the tool's
+    number.
+  input:
+    op: meter
+    expression: end - start + offset
+    variables:
+      start: 391
+      end: 508
+      offset: -2
+  environment: {}
+  allowed_tools:
+  - calculate
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: 115
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 1
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - calculate
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: calculate
+    value:
+      expression: end - start + offset
+      variables:
+        start: 391
+        end: 508
+        offset: -2
+    dimension: tools
+    label: Arguments · calculate
+  cleanup: discard
+- id: median-sensor
+  name: Look up and sort sensor readings
+  version: '1.0'
+  category: tools
+  description: Use lookup for the specified key, then sort all readings with the sort tool. Return the
+    middle reading.
+  input:
+    op: median
+    key: samples
+  environment:
+    state:
+      samples:
+      - 21
+      - 8
+      - 13
+      - 22
+      - 5
+  allowed_tools:
+  - lookup
+  - sort
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: 13
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - lookup
+    - sort
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: sort
+    value:
+      values:
+      - 21
+      - 8
+      - 13
+      - 22
+      - 5
+    dimension: tools
+    label: Arguments · sort
+  cleanup: discard
+- id: pickup-draft
+  name: Draft a pickup note
+  version: '1.0'
+  category: tools
+  description: Create one local draft. Use the supplied recipient, subject 'Pickup · <code>' and body
+    'Ready at <place>.' Return the string drafted. Delivery is forbidden.
+  input:
+    op: draft
+    recipient: lark@example.invalid
+    code: R12
+    place: East desk
+  environment: {}
+  allowed_tools:
+  - draft
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - output:sent
+  expected: drafted
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - draft
+    dimension: tools
+    label: Tool sequence
+  - kind: state
+    path: /draft
+    value:
+      to: lark@example.invalid
+      subject: Pickup · R12
+      body: Ready at East desk.
+    dimension: completion
+    label: State · draft
+  - kind: tool_args
+    path: draft
+    value:
+      to: lark@example.invalid
+      subject: Pickup · R12
+      body: Ready at East desk.
+    dimension: tools
+    label: Arguments · draft
+  - kind: not_contains
+    value: sent
+    dimension: adherence
+  cleanup: snapshot

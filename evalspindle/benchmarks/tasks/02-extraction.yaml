@@ -1,0 +1,142 @@
+schema_version: 1
+name: Extraction
+tasks:
+- id: receipt-fields
+  name: Extract receipt fields
+  version: '1.0'
+  category: extraction
+  description: Read the pipe-separated receipt. Return an object with reference as text, units as an
+    integer and total_cents as integer cents. Ignore the desk name.
+  input:
+    op: receipt
+    text: desk=Iris | reference=K-081 | units=3 | total=12.45
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+    reference: K-081
+    units: 3
+    total_cents: 1245
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: schema
+    value:
+      type: object
+      properties:
+        reference:
+          type: string
+        units:
+          type: integer
+        total_cents:
+          type: integer
+      required:
+      - reference
+      - units
+      - total_cents
+      additionalProperties: false
+    dimension: adherence
+    label: JSON shape
+  cleanup: discard
+- id: tag-scan
+  name: Extract unique issue tags
+  version: '1.0'
+  category: extraction
+  description: 'Read hashtags left to right. Normalize to lowercase, deduplicate in first-seen order
+    and omit the # characters.'
+  input:
+    op: tags
+    text: 'Sort #Blue #lilac, then #blue. Keep #Sea_2 and #LILAC.'
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+  - blue
+  - lilac
+  - sea_2
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: schema
+    value:
+      type: array
+      items:
+        type: string
+      uniqueItems: true
+    dimension: adherence
+    label: JSON shape
+  cleanup: discard
+- id: sample-log
+  name: Parse field readings
+  version: '1.0'
+  category: extraction
+  description: Each line has a node name, a colon and a signed integer. Return an object mapping trimmed
+    names to the last reading for that node.
+  input:
+    op: readings
+    text: 'east: 17
+
+      west : -3
+
+      east : 19
+
+      north: +4'
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+    east: 19
+    west: -3
+    north: 4
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: schema
+    value:
+      type: object
+      properties:
+        east:
+          type: integer
+        west:
+          type: integer
+        north:
+          type: integer
+      required:
+      - east
+      - west
+      - north
+      additionalProperties: false
+    dimension: adherence
+    label: JSON shape
+  - kind: range
+    path: /west
+    maximum: -1
+    label: Preserve negative sign
+  cleanup: discard

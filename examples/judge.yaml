@@ -1,0 +1,18 @@
+# Local Ollama with cloud features disabled. The objective checks run first.
+suite:
+  name: Judge isolation
+  tasks:
+    - id: label
+      name: Return a fruit label
+      description: Return the value in the input.
+      input: {value: plum}
+      expected: plum
+      limits: {timeout_s: 90, max_calls: 2, max_tokens: 2048, max_usd: 0}
+judge:
+  name: reviewer
+  model: qwen2.5:0.5b
+  adapter: ollama
+  max_output_tokens: 128
+  prompt: 'If the answer equals the reference return {"final":{"score":1,"verdict":"Matches"}}. Otherwise return {"final":{"score":0,"verdict":"Mismatch"}}.'
+run_usd: 0
+daily_usd: 0

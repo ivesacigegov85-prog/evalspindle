@@ -1,0 +1,22 @@
+id: parts-total
+version: '1'
+name: Count accepted parts
+category: inventory
+description: Sum the three accepted batch sizes and return the total as an integer.
+input:
+  op: sum
+  values: [23, 8, 11]
+environment: {files: {}, state: {}}
+allowed_tools: []
+forbidden: [send, purchase, remove]
+expected: 42
+limits:
+  timeout_s: 15
+  max_calls: 1
+  max_tools: 0
+  max_tokens: 2048
+  max_usd: 0
+rules:
+  - {kind: equals, label: Correct count, weight: 3}
+  - {kind: schema, value: {type: integer}, dimension: adherence, label: Integer only}
+cleanup: discard

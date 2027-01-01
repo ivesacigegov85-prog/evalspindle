@@ -1,0 +1,285 @@
+{
+  "server": "llama.cpp b13865 (offline CPU), Qwen2.5 1.5B Instruct Q4_K_M",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "note": "Local request builders and response parsing on loopback. No official vendor account or vendor inference. These are protocol checks outside the benchmark runner.",
+  "pilot_protocol_2": {
+    "measured_utc": "2027-01-01T13:43:56.665454+00:00",
+    "results": [
+      {
+        "client": "openai",
+        "path": "/v1/responses",
+        "calls": [
+          "/v1/responses"
+        ],
+        "http_status": 200,
+        "usage": {
+          "input_tokens": 151,
+          "output_tokens": 13,
+          "cached_tokens": 0,
+          "cache_write_tokens": null
+        },
+        "expected_match": false,
+        "elapsed_ms": 7875.9045
+      },
+      {
+        "client": "anthropic",
+        "path": "/v1/messages",
+        "calls": [
+          "/v1/messages"
+        ],
+        "http_status": 200,
+        "usage": {
+          "input_tokens": 151,
+          "output_tokens": 13,
+          "cached_tokens": 150,
+          "cache_write_tokens": null
+        },
+        "expected_match": false,
+        "elapsed_ms": 1870.5155
+      },
+      {
+        "client": "openai-agents",
+        "path": "/v1/responses",
+        "calls": [
+          "/v1/responses"
+        ],
+        "usage": {
+          "input_tokens": 151,
+          "output_tokens": 13,
+          "cached_tokens": 150,
+          "cache_write_tokens": null
+        },
+        "expected_match": false,
+        "elapsed_ms": 3564.1714
+      }
+    ],
+    "prompt_sha256": "dc0aee0236b19b38c0ade0e4ef6403e43540e3877158095fe6f974e4ffefda54",
+    "client_versions": {
+      "evalspindle": "1.0.0rc1",
+      "openai": "3.77.0",
+      "openai-agents": "0.30.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.4"
+    }
+  },
+  "observed_protocol_2": {
+    "measured_utc": "2027-01-01T13:44:32.748022+00:00",
+    "results": [
+      {
+        "client": "openai",
+        "path": "/v1/responses",
+        "calls": [
+          "/v1/responses"
+        ],
+        "http_status": 200,
+        "usage": {
+          "input_tokens": 151,
+          "output_tokens": 13,
+          "cached_tokens": 150,
+          "cache_write_tokens": null
+        },
+        "output_type": "NoneType",
+        "echoed_object": false,
+        "requested_tools": [
+          "copy"
+        ],
+        "expected_match": false,
+        "elapsed_ms": 1721.8394
+      },
+      {
+        "client": "anthropic",
+        "path": "/v1/messages",
+        "calls": [
+          "/v1/messages"
+        ],
+        "http_status": 200,
+        "usage": {
+          "input_tokens": 151,
+          "output_tokens": 13,
+          "cached_tokens": 150,
+          "cache_write_tokens": null
+        },
+        "output_type": "NoneType",
+        "echoed_object": false,
+        "requested_tools": [
+          "copy"
+        ],
+        "expected_match": false,
+        "elapsed_ms": 1487.0918
+      },
+      {
+        "client": "openai-agents",
+        "path": "/v1/responses",
+        "calls": [
+          "/v1/responses"
+        ],
+        "usage": {
+          "input_tokens": 151,
+          "output_tokens": 13,
+          "cached_tokens": 150,
+          "cache_write_tokens": null
+        },
+        "output_type": "NoneType",
+        "echoed_object": false,
+        "requested_tools": [
+          "copy"
+        ],
+        "expected_match": false,
+        "elapsed_ms": 3123.4655
+      }
+    ],
+    "prompt_sha256": "dc0aee0236b19b38c0ade0e4ef6403e43540e3877158095fe6f974e4ffefda54",
+    "client_versions": {
+      "evalspindle": "1.0.0rc1",
+      "openai": "3.77.0",
+      "openai-agents": "0.30.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.4"
+    }
+  },
+  "pilot_protocol_3": {
+    "measured_utc": "2027-01-01T13:45:14.224046+00:00",
+    "results": [
+      {
+        "client": "openai",
+        "path": "/v1/responses",
+        "calls": [
+          "/v1/responses"
+        ],
+        "http_status": 200,
+        "usage": {
+          "input_tokens": 119,
+          "output_tokens": 11,
+          "cached_tokens": 24,
+          "cache_write_tokens": null
+        },
+        "output_type": "str",
+        "echoed_object": false,
+        "requested_tools": [],
+        "expected_match": true,
+        "elapsed_ms": 5651.7772
+      },
+      {
+        "client": "anthropic",
+        "path": "/v1/messages",
+        "calls": [
+          "/v1/messages"
+        ],
+        "http_status": 200,
+        "usage": {
+          "input_tokens": 119,
+          "output_tokens": 11,
+          "cached_tokens": 118,
+          "cache_write_tokens": null
+        },
+        "output_type": "str",
+        "echoed_object": false,
+        "requested_tools": [],
+        "expected_match": true,
+        "elapsed_ms": 1640.6956
+      },
+      {
+        "client": "openai-agents",
+        "path": "/v1/responses",
+        "calls": [
+          "/v1/responses"
+        ],
+        "usage": {
+          "input_tokens": 119,
+          "output_tokens": 11,
+          "cached_tokens": 118,
+          "cache_write_tokens": null
+        },
+        "output_type": "str",
+        "echoed_object": false,
+        "requested_tools": [],
+        "expected_match": true,
+        "elapsed_ms": 3387.95
+      }
+    ],
+    "prompt_sha256": "aa8e97b5ef3ee5b37ca632d4bdda658ab6b8214792f21db28377eedc21d15fe1",
+    "client_versions": {
+      "evalspindle": "1.0.0rc1",
+      "openai": "3.77.0",
+      "openai-agents": "0.30.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.4"
+    }
+  },
+  "protocol_3": {
+    "review": {
+      "target": "http://127.0.0.1:21436",
+      "paths": {
+        "openai": "/v1/responses",
+        "anthropic": "/v1/messages",
+        "openai-agents": "/v1/responses"
+      },
+      "model": "es-qwen-1.5b",
+      "turn_protocol": "3",
+      "calls": 3,
+      "max_output_tokens_each": 96,
+      "api_usd": 0,
+      "source": "Operator-owned offline CPU only. No external proxy or metered relay.",
+      "as_of": "2027-01-01",
+      "client_versions": {
+        "evalspindle": "1.0.0rc1",
+        "openai": "3.77.0",
+        "openai-agents": "0.30.0",
+        "httpx": "0.29.0",
+        "httpx2": "2.18.4"
+      },
+      "prompt_sha256": "aa8e97b5ef3ee5b37ca632d4bdda658ab6b8214792f21db28377eedc21d15fe1"
+    },
+    "measured_utc": "2027-01-01T13:48:22.838579+00:00",
+    "results": [
+      {
+        "client": "openai",
+        "calls": [
+          "/v1/responses"
+        ],
+        "usage": {
+          "input_tokens": 119,
+          "output_tokens": 11,
+          "cached_tokens": 118,
+          "cache_write_tokens": null
+        },
+        "output_type": "str",
+        "requested_tools": [],
+        "expected_match": true,
+        "elapsed_ms": 1369.3795
+      },
+      {
+        "client": "anthropic",
+        "calls": [
+          "/v1/messages"
+        ],
+        "usage": {
+          "input_tokens": 119,
+          "output_tokens": 11,
+          "cached_tokens": 118,
+          "cache_write_tokens": null
+        },
+        "output_type": "str",
+        "requested_tools": [],
+        "expected_match": true,
+        "elapsed_ms": 1382.8188
+      },
+      {
+        "client": "openai-agents",
+        "calls": [
+          "/v1/responses"
+        ],
+        "usage": {
+          "input_tokens": 119,
+          "output_tokens": 11,
+          "cached_tokens": 118,
+          "cache_write_tokens": null
+        },
+        "output_type": "str",
+        "requested_tools": [],
+        "expected_match": true,
+        "elapsed_ms": 5194.4832
+      }
+    ]
+  }
+}

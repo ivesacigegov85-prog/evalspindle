@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "evalspindle"
+version = "1.0.0rc2"
+description = "Reproducible agent evaluations, observable replay and budget-aware regression tests"
+readme = "README.md"
+authors = [{ name = "EvalSpindle contributors" }]
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["agents", "evaluation", "testing", "regression", "benchmarks"]
+dependencies = [
+  "pydantic>=2.11,<3",
+  "PyYAML>=6.0.2,<7",
+  "jsonschema>=4.23,<5",
+  "typer>=0.16,<1",
+  "httpx>=0.28,<1",
+  "SQLAlchemy>=2.0.36,<3",
+]
+
+[project.optional-dependencies]
+web = ["fastapi>=0.116,<1", "uvicorn>=0.34,<1"]
+postgres = ["psycopg[binary]>=3.2,<4"]
+agents = ["openai-agents>=0.30,<0.31"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.4,<10", "pytest-cov>=6,<10", "pytest-asyncio>=1,<2",
+  "ruff>=0.12", "build>=1.2", "hatchling>=1.27", "mypy>=1.16",
+  "types-PyYAML", "types-jsonschema", "packaging>=24",
+]
+
+[project.scripts]
+evalspindle = "evalspindle.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["evalspindle"]
+artifacts = ["evalspindle/static/**"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "evalspindle", "tests", "examples", "docs", "web", "marketplace", "scripts",
+  "*.md", "LICENSE", "pyproject.toml", "uv.lock", ".dockerignore", "Dockerfile",
+  "compose*.yaml", ".gitignore", ".gitattributes", ".github",
+]
+artifacts = ["evalspindle/static/**"]
+exclude = ["web/node_modules", "web/test-results", "web/playwright-report", "web/.evalspindle", "**/__pycache__", "**/*.pyc"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["postgres: requires EVALSPINDLE_TEST_POSTGRES_URL for an empty test database"]
+
+[tool.coverage.run]
+source = ["evalspindle"]
+branch = true
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+fail_under = 85
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "ASYNC", "SIM"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true

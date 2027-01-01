@@ -1,0 +1,1487 @@
+{
+  "plan": "examples/llama-cpp.yaml",
+  "server": "llama.cpp b13865, CPU, offline, seed 42, temperature 0",
+  "binary_archive_sha256": "0cb0d604dac80efab250e732999db5bae76eb84c82a18565495156c93eb76949",
+  "model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "task_hashes": {
+    "crate-label": "9bf42e4a63a575a2eb4b324fe084f948b43eb06e58a7edd427386ccac40d8a44",
+    "remaining-ribbons": "d58a5c3124919c16797288842f267a444d14a62c78fe850a7d2ffd8066ada2ad"
+  },
+  "matched_configuration_changes": {
+    "direct": [
+      {
+        "field": "turn_protocol",
+        "before": null,
+        "after": "3"
+      }
+    ],
+    "two-turn": [
+      {
+        "field": "turn_protocol",
+        "before": null,
+        "after": "3"
+      }
+    ],
+    "examples": [
+      {
+        "field": "turn_protocol",
+        "before": null,
+        "after": "3"
+      }
+    ]
+  },
+  "pilot_two_prompts": {
+    "run_id": "217043303f6b49a583d5c51bc7cdd84f",
+    "measured_utc": "2027-01-01T13:23:07.366+00:00",
+    "environment": {
+      "engine": "1.0.0rc1",
+      "python": "3.12.14",
+      "system": "Windows",
+      "architecture": "AMD64",
+      "dependencies": {
+        "pydantic": "2.14.4",
+        "SQLAlchemy": "2.1.10",
+        "httpx": "0.29.0",
+        "PyYAML": "6.0.5",
+        "jsonschema": "4.26.0"
+      },
+      "timezone": "UTC"
+    },
+    "plan_signature": "f8866b1b7b2242e643a77d8dd83130af841966f2bf4a4123d0a8b6d008f1b9fb",
+    "report_sha256": "513ad9c42f934c945a173bf27ee628487084db781f1bcd62077fcd5efb64b99c",
+    "gate_passed": {
+      "direct": false,
+      "two-turn": false
+    },
+    "summary": {
+      "count": 8,
+      "passed": 0,
+      "statuses": {
+        "blocked": 8
+      },
+      "mean_ms": 12341.45665,
+      "stability": 1.0,
+      "input_tokens": 3616,
+      "output_tokens": 302,
+      "cached_tokens": 2212,
+      "cache_write_tokens": null,
+      "calls": 16,
+      "tool_calls": 8,
+      "errors": 8,
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "tool_requests": 16,
+    "tool_results": 8,
+    "agents": {
+      "direct": {
+        "count": 4,
+        "passed": 0,
+        "statuses": {
+          "blocked": 4
+        },
+        "mean_ms": 11587.981749999999,
+        "stability": 1.0,
+        "input_tokens": 1580,
+        "output_tokens": 152,
+        "cached_tokens": 967,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 4,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "two-turn": {
+        "count": 4,
+        "passed": 0,
+        "statuses": {
+          "blocked": 4
+        },
+        "mean_ms": 13094.93155,
+        "stability": 1.0,
+        "input_tokens": 2036,
+        "output_tokens": 150,
+        "cached_tokens": 1245,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 4,
+        "retries": 0,
+        "cost_usd": 0.0
+      }
+    },
+    "trials": [
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 13124.3465,
+        "usage": {
+          "input_tokens": 375,
+          "output_tokens": 24,
+          "cached_tokens": 137,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 7953.243,
+        "usage": {
+          "input_tokens": 375,
+          "output_tokens": 24,
+          "cached_tokens": 274,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 13498.527,
+        "usage": {
+          "input_tokens": 415,
+          "output_tokens": 52,
+          "cached_tokens": 256,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 11775.8105,
+        "usage": {
+          "input_tokens": 415,
+          "output_tokens": 52,
+          "cached_tokens": 300,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 13315.1274,
+        "usage": {
+          "input_tokens": 489,
+          "output_tokens": 24,
+          "cached_tokens": 243,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 11711.2825,
+        "usage": {
+          "input_tokens": 489,
+          "output_tokens": 24,
+          "cached_tokens": 274,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 16361.7002,
+        "usage": {
+          "input_tokens": 529,
+          "output_tokens": 51,
+          "cached_tokens": 300,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 10991.6161,
+        "usage": {
+          "input_tokens": 529,
+          "output_tokens": 51,
+          "cached_tokens": 428,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      }
+    ]
+  },
+  "before": {
+    "run_id": "323da3af27ae463581ddf573ceb62e84",
+    "measured_utc": "2027-01-01T13:25:15.138+00:00",
+    "environment": {
+      "engine": "1.0.0rc1",
+      "python": "3.12.14",
+      "system": "Windows",
+      "architecture": "AMD64",
+      "dependencies": {
+        "pydantic": "2.14.4",
+        "SQLAlchemy": "2.1.10",
+        "httpx": "0.29.0",
+        "PyYAML": "6.0.5",
+        "jsonschema": "4.26.0"
+      },
+      "timezone": "UTC"
+    },
+    "plan_signature": "b1e5e68608fa29b47632513e2bba68a01c6de6c354e5c8430ceeea084c5dce14",
+    "report_sha256": "b2bcb6fc18757b3851216bf1440ec405d473e461a80f683770e7ef51a4a9358f",
+    "gate_passed": {
+      "direct": false,
+      "two-turn": false,
+      "examples": false
+    },
+    "summary": {
+      "count": 12,
+      "passed": 0,
+      "statuses": {
+        "blocked": 12
+      },
+      "mean_ms": 11839.461133333332,
+      "stability": 1.0,
+      "input_tokens": 6836,
+      "output_tokens": 454,
+      "cached_tokens": 4777,
+      "cache_write_tokens": null,
+      "calls": 24,
+      "tool_calls": 12,
+      "errors": 12,
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "tool_requests": 24,
+    "tool_results": 12,
+    "agents": {
+      "direct": {
+        "count": 4,
+        "passed": 0,
+        "statuses": {
+          "blocked": 4
+        },
+        "mean_ms": 9912.76095,
+        "stability": 1.0,
+        "input_tokens": 1580,
+        "output_tokens": 152,
+        "cached_tokens": 1152,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 4,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "two-turn": {
+        "count": 4,
+        "passed": 0,
+        "statuses": {
+          "blocked": 4
+        },
+        "mean_ms": 11066.303324999999,
+        "stability": 1.0,
+        "input_tokens": 2036,
+        "output_tokens": 150,
+        "cached_tokens": 1408,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 4,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "examples": {
+        "count": 4,
+        "passed": 0,
+        "statuses": {
+          "blocked": 4
+        },
+        "mean_ms": 14539.319125,
+        "stability": 1.0,
+        "input_tokens": 3220,
+        "output_tokens": 152,
+        "cached_tokens": 2217,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 4,
+        "retries": 0,
+        "cost_usd": 0.0
+      }
+    },
+    "trials": [
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 8245.5643,
+        "usage": {
+          "input_tokens": 375,
+          "output_tokens": 24,
+          "cached_tokens": 274,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 7703.6727,
+        "usage": {
+          "input_tokens": 375,
+          "output_tokens": 24,
+          "cached_tokens": 274,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 12056.6583,
+        "usage": {
+          "input_tokens": 415,
+          "output_tokens": 52,
+          "cached_tokens": 304,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 11645.1485,
+        "usage": {
+          "input_tokens": 415,
+          "output_tokens": 52,
+          "cached_tokens": 300,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 11509.9569,
+        "usage": {
+          "input_tokens": 489,
+          "output_tokens": 24,
+          "cached_tokens": 274,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 11534.835,
+        "usage": {
+          "input_tokens": 489,
+          "output_tokens": 24,
+          "cached_tokens": 274,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 14330.726,
+        "usage": {
+          "input_tokens": 529,
+          "output_tokens": 51,
+          "cached_tokens": 333,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 6889.6954,
+        "usage": {
+          "input_tokens": 529,
+          "output_tokens": 51,
+          "cached_tokens": 527,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "examples",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 22419.8055,
+        "usage": {
+          "input_tokens": 785,
+          "output_tokens": 24,
+          "cached_tokens": 274,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "examples",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 3466.7337,
+        "usage": {
+          "input_tokens": 785,
+          "output_tokens": 24,
+          "cached_tokens": 783,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "examples",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 25152.1635,
+        "usage": {
+          "input_tokens": 825,
+          "output_tokens": 52,
+          "cached_tokens": 337,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      },
+      {
+        "agent": "examples",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "blocked",
+        "reason": "Tool call limit reached",
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 7118.5738,
+        "usage": {
+          "input_tokens": 825,
+          "output_tokens": 52,
+          "cached_tokens": 823,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 2
+      }
+    ]
+  },
+  "after_with_sdk_extras": {
+    "run_id": "72af7129b0e344fb88042249605c64d9",
+    "measured_utc": "2027-01-01T13:30:40.623+00:00",
+    "environment": {
+      "engine": "1.0.0rc1",
+      "turn_protocol": "2",
+      "python": "3.12.14",
+      "system": "Windows",
+      "architecture": "AMD64",
+      "dependencies": {
+        "pydantic": "2.14.4",
+        "SQLAlchemy": "2.1.10",
+        "httpx": "0.29.0",
+        "PyYAML": "6.0.5",
+        "jsonschema": "4.26.0",
+        "openai-agents": "0.30.0",
+        "openai": "3.77.0"
+      },
+      "timezone": "UTC"
+    },
+    "plan_signature": "347c2d3021c3e8a7104079b5932cd6a239d3326f7f7df783722f498c73c43d7a",
+    "report_sha256": "52669f067feff488bba9e768f10293aa8441ddf69e92debeaec27561300edfb9",
+    "gate_passed": {
+      "direct": true,
+      "two-turn": true,
+      "examples": true
+    },
+    "summary": {
+      "count": 12,
+      "passed": 12,
+      "statuses": {
+        "passed": 12
+      },
+      "mean_ms": 10288.598316666667,
+      "stability": 1.0,
+      "input_tokens": 6500,
+      "output_tokens": 355,
+      "cached_tokens": 4575,
+      "cache_write_tokens": null,
+      "calls": 24,
+      "tool_calls": 12,
+      "errors": 0,
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "tool_requests": 12,
+    "tool_results": 12,
+    "agents": {
+      "direct": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 7500.80305,
+        "stability": 1.0,
+        "input_tokens": 1468,
+        "output_tokens": 120,
+        "cached_tokens": 1099,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "two-turn": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 8785.29355,
+        "stability": 1.0,
+        "input_tokens": 1924,
+        "output_tokens": 115,
+        "cached_tokens": 1404,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "examples": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 14579.69835,
+        "stability": 1.0,
+        "input_tokens": 3108,
+        "output_tokens": 120,
+        "cached_tokens": 2072,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      }
+    },
+    "trials": [
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 10716.4326,
+        "usage": {
+          "input_tokens": 346,
+          "output_tokens": 23,
+          "cached_tokens": 165,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 2841.3513,
+        "usage": {
+          "input_tokens": 346,
+          "output_tokens": 23,
+          "cached_tokens": 344,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 12134.9125,
+        "usage": {
+          "input_tokens": 388,
+          "output_tokens": 37,
+          "cached_tokens": 204,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 4310.5158,
+        "usage": {
+          "input_tokens": 388,
+          "output_tokens": 37,
+          "cached_tokens": 386,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 13750.7302,
+        "usage": {
+          "input_tokens": 460,
+          "output_tokens": 23,
+          "cached_tokens": 165,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 2838.6801,
+        "usage": {
+          "input_tokens": 460,
+          "output_tokens": 23,
+          "cached_tokens": 458,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 13875.5686,
+        "usage": {
+          "input_tokens": 502,
+          "output_tokens": 37,
+          "cached_tokens": 281,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 4676.1953,
+        "usage": {
+          "input_tokens": 502,
+          "output_tokens": 32,
+          "cached_tokens": 500,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 23421.4051,
+        "usage": {
+          "input_tokens": 756,
+          "output_tokens": 23,
+          "cached_tokens": 241,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 3790.5099,
+        "usage": {
+          "input_tokens": 756,
+          "output_tokens": 23,
+          "cached_tokens": 754,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 26079.8859,
+        "usage": {
+          "input_tokens": 798,
+          "output_tokens": 37,
+          "cached_tokens": 281,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 5026.9925,
+        "usage": {
+          "input_tokens": 798,
+          "output_tokens": 37,
+          "cached_tokens": 796,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      }
+    ]
+  },
+  "after_protocol_2": {
+    "run_id": "9e6ade557ba54ca6a19c4535d5826c58",
+    "measured_utc": "2027-01-01T13:33:16.243+00:00",
+    "environment": {
+      "engine": "1.0.0rc1",
+      "turn_protocol": "2",
+      "python": "3.12.14",
+      "system": "Windows",
+      "architecture": "AMD64",
+      "dependencies": {
+        "pydantic": "2.14.4",
+        "SQLAlchemy": "2.1.10",
+        "httpx": "0.29.0",
+        "PyYAML": "6.0.5",
+        "jsonschema": "4.26.0"
+      },
+      "timezone": "UTC"
+    },
+    "plan_signature": "347c2d3021c3e8a7104079b5932cd6a239d3326f7f7df783722f498c73c43d7a",
+    "report_sha256": "4c93b13cd4a33983354ab99b221aed044f6d8ba1076dc609bfca8d8ff20f8ceb",
+    "gate_passed": {
+      "direct": true,
+      "two-turn": true,
+      "examples": true
+    },
+    "summary": {
+      "count": 12,
+      "passed": 12,
+      "statuses": {
+        "passed": 12
+      },
+      "mean_ms": 9609.391033333333,
+      "stability": 1.0,
+      "input_tokens": 6500,
+      "output_tokens": 355,
+      "cached_tokens": 4804,
+      "cache_write_tokens": null,
+      "calls": 24,
+      "tool_calls": 12,
+      "errors": 0,
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "tool_requests": 12,
+    "tool_results": 12,
+    "agents": {
+      "direct": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 6267.2531,
+        "stability": 1.0,
+        "input_tokens": 1468,
+        "output_tokens": 120,
+        "cached_tokens": 1252,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "two-turn": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 7927.068775,
+        "stability": 1.0,
+        "input_tokens": 1924,
+        "output_tokens": 115,
+        "cached_tokens": 1480,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "examples": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 14633.851225,
+        "stability": 1.0,
+        "input_tokens": 3108,
+        "output_tokens": 120,
+        "cached_tokens": 2072,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      }
+    },
+    "trials": [
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 8248.4118,
+        "usage": {
+          "input_tokens": 346,
+          "output_tokens": 23,
+          "cached_tokens": 241,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 3095.3175,
+        "usage": {
+          "input_tokens": 346,
+          "output_tokens": 23,
+          "cached_tokens": 344,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 9350.8197,
+        "usage": {
+          "input_tokens": 388,
+          "output_tokens": 37,
+          "cached_tokens": 281,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 4374.4634,
+        "usage": {
+          "input_tokens": 388,
+          "output_tokens": 37,
+          "cached_tokens": 386,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 10877.7312,
+        "usage": {
+          "input_tokens": 460,
+          "output_tokens": 23,
+          "cached_tokens": 241,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 3136.3081,
+        "usage": {
+          "input_tokens": 460,
+          "output_tokens": 23,
+          "cached_tokens": 458,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 12960.7723,
+        "usage": {
+          "input_tokens": 502,
+          "output_tokens": 37,
+          "cached_tokens": 281,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 4733.4635,
+        "usage": {
+          "input_tokens": 502,
+          "output_tokens": 32,
+          "cached_tokens": 500,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 22902.7231,
+        "usage": {
+          "input_tokens": 756,
+          "output_tokens": 23,
+          "cached_tokens": 241,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 3349.1844,
+        "usage": {
+          "input_tokens": 756,
+          "output_tokens": 23,
+          "cached_tokens": 754,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 26368.8139,
+        "usage": {
+          "input_tokens": 798,
+          "output_tokens": 37,
+          "cached_tokens": 281,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 5914.6835,
+        "usage": {
+          "input_tokens": 798,
+          "output_tokens": 37,
+          "cached_tokens": 796,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      }
+    ]
+  },
+  "after": {
+    "run_id": "fe7f2b9bb1be4ff0ae9c9afefad307cf",
+    "measured_utc": "2027-01-01T13:45:54.123+00:00",
+    "environment": {
+      "engine": "1.0.0rc1",
+      "turn_protocol": "3",
+      "python": "3.12.14",
+      "system": "Windows",
+      "architecture": "AMD64",
+      "dependencies": {
+        "pydantic": "2.14.4",
+        "SQLAlchemy": "2.1.10",
+        "httpx": "0.29.0",
+        "PyYAML": "6.0.5",
+        "jsonschema": "4.26.0"
+      },
+      "timezone": "UTC"
+    },
+    "plan_signature": "a9d8a83a9b61359110ff9c86672f5e837bb61f1b1f93308ff5a496e852750086",
+    "report_sha256": "ec7fcf39074764718c0fe5ea49f6586afd545e9cb7326484f5c3088c2ff365dc",
+    "gate_passed": {
+      "direct": true,
+      "two-turn": true,
+      "examples": true
+    },
+    "summary": {
+      "count": 12,
+      "passed": 12,
+      "statuses": {
+        "passed": 12
+      },
+      "mean_ms": 11370.743975,
+      "stability": 1.0,
+      "input_tokens": 6500,
+      "output_tokens": 355,
+      "cached_tokens": 4325,
+      "cache_write_tokens": null,
+      "calls": 24,
+      "tool_calls": 12,
+      "errors": 0,
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "tool_requests": 12,
+    "tool_results": 12,
+    "agents": {
+      "direct": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 8523.413475,
+        "stability": 1.0,
+        "input_tokens": 1468,
+        "output_tokens": 120,
+        "cached_tokens": 1015,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "two-turn": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 9992.777475,
+        "stability": 1.0,
+        "input_tokens": 1924,
+        "output_tokens": 115,
+        "cached_tokens": 1321,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      },
+      "examples": {
+        "count": 4,
+        "passed": 4,
+        "statuses": {
+          "passed": 4
+        },
+        "mean_ms": 15596.040975,
+        "stability": 1.0,
+        "input_tokens": 3108,
+        "output_tokens": 120,
+        "cached_tokens": 1989,
+        "cache_write_tokens": null,
+        "calls": 8,
+        "tool_calls": 4,
+        "errors": 0,
+        "retries": 0,
+        "cost_usd": 0.0
+      }
+    },
+    "trials": [
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 12173.4386,
+        "usage": {
+          "input_tokens": 346,
+          "output_tokens": 23,
+          "cached_tokens": 129,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 3118.6428,
+        "usage": {
+          "input_tokens": 346,
+          "output_tokens": 23,
+          "cached_tokens": 344,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 14014.8904,
+        "usage": {
+          "input_tokens": 388,
+          "output_tokens": 37,
+          "cached_tokens": 156,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "direct",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 4786.6821,
+        "usage": {
+          "input_tokens": 388,
+          "output_tokens": 37,
+          "cached_tokens": 386,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 16010.949,
+        "usage": {
+          "input_tokens": 460,
+          "output_tokens": 23,
+          "cached_tokens": 130,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 3029.5151,
+        "usage": {
+          "input_tokens": 460,
+          "output_tokens": 23,
+          "cached_tokens": 458,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 15922.898,
+        "usage": {
+          "input_tokens": 502,
+          "output_tokens": 37,
+          "cached_tokens": 233,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "two-turn",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 5007.7478,
+        "usage": {
+          "input_tokens": 502,
+          "output_tokens": 32,
+          "cached_tokens": 500,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "crate-label",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 24842.3888,
+        "usage": {
+          "input_tokens": 756,
+          "output_tokens": 23,
+          "cached_tokens": 206,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "crate-label",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 3290.6708,
+        "usage": {
+          "input_tokens": 756,
+          "output_tokens": 23,
+          "cached_tokens": 754,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "remaining-ribbons",
+        "trial": 1,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 28848.6716,
+        "usage": {
+          "input_tokens": 798,
+          "output_tokens": 37,
+          "cached_tokens": 233,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      },
+      {
+        "agent": "examples",
+        "task_id": "remaining-ribbons",
+        "trial": 2,
+        "status": "passed",
+        "reason": null,
+        "calls": 2,
+        "tool_calls": 1,
+        "elapsed_ms": 5402.4327,
+        "usage": {
+          "input_tokens": 798,
+          "output_tokens": 37,
+          "cached_tokens": 796,
+          "cache_write_tokens": null
+        },
+        "tool_requests": 1
+      }
+    ]
+  }
+}

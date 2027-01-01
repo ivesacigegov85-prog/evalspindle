@@ -1,0 +1,68 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "forbidden": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Forbidden",
+      "type": "array"
+    },
+    "input": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Input",
+      "type": "object"
+    },
+    "observations": {
+      "items": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "type": "object"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "prompt": {
+      "default": "",
+      "title": "Prompt",
+      "type": "string"
+    },
+    "task_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+      "title": "Task Id",
+      "type": "string"
+    },
+    "tools": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Tools",
+      "type": "object"
+    },
+    "turn": {
+      "default": 1,
+      "title": "Turn",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "task_id",
+    "description",
+    "input",
+    "tools",
+    "forbidden"
+  ],
+  "title": "Turn",
+  "type": "object"
+}

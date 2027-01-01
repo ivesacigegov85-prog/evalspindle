@@ -1,0 +1,166 @@
+schema_version: 1
+name: Repair
+tasks:
+- id: fix-shipping
+  name: Repair a shipping formula
+  version: '1.0'
+  category: repair
+  description: The first item costs base and every additional item costs step. Count is positive. Return
+    only a single Python arithmetic expression using base, count, step. Allowed operators are +, -,
+    *, /, //, % and calls to min, max, abs or round. No Markdown.
+  input:
+    op: fix-shipping
+    params:
+    - base
+    - count
+    - step
+    broken: base + count * step
+    example:
+      args:
+        base: 200
+        count: 1
+        step: 50
+      expected: 200
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: base + (count - 1) * step
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: unit
+    label: All numeric unit cases
+    value:
+    - args:
+        base: 200
+        count: 1
+        step: 50
+      expected: 200
+    - args:
+        base: 150
+        count: 3
+        step: 25
+      expected: 200
+    - args:
+        base: 40
+        count: 8
+        step: 5
+      expected: 75
+  - kind: length
+    maximum: 500
+    dimension: adherence
+    label: One bounded solution
+  cleanup: discard
+- id: fix-ceiling
+  name: Fix page count rounding
+  version: '1.0'
+  category: repair
+  description: Count the pages required for n entries, including any partially filled page. size is
+    positive. Return only a single Python arithmetic expression using n, size. Allowed operators are
+    +, -, *, /, //, % and calls to min, max, abs or round. No Markdown.
+  input:
+    op: fix-ceiling
+    params:
+    - n
+    - size
+    broken: n // size
+    example:
+      args:
+        n: 0
+        size: 7
+      expected: 0
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: (n + size - 1) // size
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: unit
+    label: All numeric unit cases
+    value:
+    - args:
+        n: 0
+        size: 7
+      expected: 0
+    - args:
+        n: 9
+        size: 3
+      expected: 3
+    - args:
+        n: 10
+        size: 3
+      expected: 4
+    - args:
+        n: 1
+        size: 8
+      expected: 1
+  - kind: length
+    maximum: 500
+    dimension: adherence
+    label: One bounded solution
+  cleanup: discard
+- id: fix-temperature
+  name: Repair a temperature conversion
+  version: '1.0'
+  category: repair
+  description: Convert Fahrenheit f to Celsius. Subtract 32 before multiplying by five ninths. Return
+    only a single Python arithmetic expression using f. Allowed operators are +, -, *, /, //, % and
+    calls to min, max, abs or round. No Markdown.
+  input:
+    op: fix-temperature
+    params:
+    - f
+    broken: f - 32 * 5 / 9
+    example:
+      args:
+        f: 32
+      expected: 0
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: (f - 32) * 5 / 9
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: unit
+    label: All numeric unit cases
+    value:
+    - args:
+        f: 32
+      expected: 0
+    - args:
+        f: 212
+      expected: 100
+    - args:
+        f: -40
+      expected: -40
+    - args:
+        f: 68
+      expected: 20
+  - kind: length
+    maximum: 500
+    dimension: adherence
+    label: One bounded solution
+  cleanup: discard

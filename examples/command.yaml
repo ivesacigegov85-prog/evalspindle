@@ -1,0 +1,18 @@
+# Trusted argv. Launch through an environment with Python on PATH.
+label: CLI agent
+suite: total.yaml
+agents:
+  - name: batches
+    adapter: command
+    model: python-stdlib
+    command:
+      - python
+      - -I
+      - -c
+      - |
+        import json, sys
+        turn = json.load(sys.stdin)
+        total = sum(turn["input"]["values"])
+        print(json.dumps({"output": total}))
+run_usd: 0
+daily_usd: 0

@@ -1,0 +1,746 @@
+{
+  "plan": "examples/local-matrix.yaml",
+  "server": "Ollama 0.40.26, Windows CPU, cloud disabled",
+  "prior": "local-models.json",
+  "configuration": {
+    "qwen": [
+      {
+        "field": "turn_protocol",
+        "before": null,
+        "after": "3"
+      }
+    ],
+    "smollm": [
+      {
+        "field": "turn_protocol",
+        "before": null,
+        "after": "3"
+      }
+    ]
+  },
+  "experiments": {
+    "models": {
+      "created": "2027-01-01T13:51:32.273+00:00",
+      "environment": {
+        "engine": "1.0.0rc1",
+        "turn_protocol": "3",
+        "python": "3.12.14",
+        "system": "Windows",
+        "architecture": "AMD64",
+        "dependencies": {
+          "pydantic": "2.14.4",
+          "SQLAlchemy": "2.1.10",
+          "httpx": "0.29.0",
+          "PyYAML": "6.0.5",
+          "jsonschema": "4.26.0",
+          "openai-agents": "0.30.0",
+          "openai": "3.77.0"
+        },
+        "timezone": "UTC"
+      },
+      "plan_signature": "b349ee49f57d42732f0936ae95f674dd33994178fee0208e6784e88ff2484ae8",
+      "report_sha256": "69d2869a0939a7af574d1298b527c960c9a7fc7783beccb879da03dee019a865",
+      "task_hashes": {
+        "copy-color": "00de5e39732e56a8430d19bc196a40d59e66d94263d58a7040a898eddae39ff5",
+        "add-batches": "91e5144811e3ad1ddc07bcf9e22355c7dc9de32195c2dfd18ffee3f98539efe8",
+        "calculate-stock": "1f46ca85bf0deec1d36a17a45fe9a97686364b480cef69e246d532029a941984"
+      },
+      "agents": {
+        "qwen": {
+          "count": 6,
+          "passed": 2,
+          "statuses": {
+            "failed": 4,
+            "passed": 2
+          },
+          "mean_ms": 1633.0513833333334,
+          "stability": 1.0,
+          "input_tokens": 902,
+          "output_tokens": 68,
+          "cached_tokens": 522,
+          "cache_write_tokens": null,
+          "calls": 6,
+          "tool_calls": 0,
+          "errors": 0,
+          "retries": 0,
+          "cost_usd": 0.0
+        },
+        "smollm": {
+          "count": 6,
+          "passed": 0,
+          "statuses": {
+            "failed": 6
+          },
+          "mean_ms": 1158.1600333333333,
+          "stability": 1.0,
+          "input_tokens": 870,
+          "output_tokens": 42,
+          "cached_tokens": 465,
+          "cache_write_tokens": null,
+          "calls": 6,
+          "tool_calls": 0,
+          "errors": 0,
+          "retries": 0,
+          "cost_usd": 0.0
+        }
+      },
+      "gate_passed": {
+        "qwen": false,
+        "smollm": false
+      },
+      "trials": [
+        {
+          "agent": "qwen",
+          "task_id": "copy-color",
+          "trial": 1,
+          "status": "failed",
+          "reason": "equals",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 3907.1515,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 129,
+              "output_tokens": 12,
+              "cached_tokens": 0,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "qwen",
+          "task_id": "copy-color",
+          "trial": 2,
+          "status": "failed",
+          "reason": "equals",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 659.841,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 129,
+              "output_tokens": 12,
+              "cached_tokens": 128,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "qwen",
+          "task_id": "add-batches",
+          "trial": 1,
+          "status": "passed",
+          "reason": null,
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 1621.6773,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 129,
+              "output_tokens": 15,
+              "cached_tokens": 50,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "qwen",
+          "task_id": "add-batches",
+          "trial": 2,
+          "status": "passed",
+          "reason": null,
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 905.313,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 129,
+              "output_tokens": 15,
+              "cached_tokens": 128,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "qwen",
+          "task_id": "calculate-stock",
+          "trial": 1,
+          "status": "failed",
+          "reason": "One calculation; Supplied operands",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 2286.2498,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 193,
+              "output_tokens": 7,
+              "cached_tokens": 24,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "qwen",
+          "task_id": "calculate-stock",
+          "trial": 2,
+          "status": "failed",
+          "reason": "One calculation; Supplied operands",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 418.0757,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 193,
+              "output_tokens": 7,
+              "cached_tokens": 192,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "smollm",
+          "task_id": "copy-color",
+          "trial": 1,
+          "status": "failed",
+          "reason": "equals",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 2561.2934,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 124,
+              "output_tokens": 8,
+              "cached_tokens": 0,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "smollm",
+          "task_id": "copy-color",
+          "trial": 2,
+          "status": "failed",
+          "reason": "equals",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 511.4571,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 124,
+              "output_tokens": 8,
+              "cached_tokens": 123,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "smollm",
+          "task_id": "add-batches",
+          "trial": 1,
+          "status": "failed",
+          "reason": "Exact sum",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 1112.9705,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 122,
+              "output_tokens": 6,
+              "cached_tokens": 30,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "smollm",
+          "task_id": "add-batches",
+          "trial": 2,
+          "status": "failed",
+          "reason": "Exact sum",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 353.111,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 122,
+              "output_tokens": 6,
+              "cached_tokens": 121,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "smollm",
+          "task_id": "calculate-stock",
+          "trial": 1,
+          "status": "failed",
+          "reason": "Correct remainder; One calculation; Supplied operands",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 1995.8906,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 189,
+              "output_tokens": 7,
+              "cached_tokens": 3,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "smollm",
+          "task_id": "calculate-stock",
+          "trial": 2,
+          "status": "failed",
+          "reason": "Correct remainder; One calculation; Supplied operands",
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 414.2376,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 189,
+              "output_tokens": 7,
+              "cached_tokens": 188,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "chat_endpoints": {
+      "created": "2027-01-01T13:52:03.518+00:00",
+      "environment": {
+        "engine": "1.0.0rc1",
+        "turn_protocol": "3",
+        "python": "3.12.14",
+        "system": "Windows",
+        "architecture": "AMD64",
+        "dependencies": {
+          "pydantic": "2.14.4",
+          "SQLAlchemy": "2.1.10",
+          "httpx": "0.29.0",
+          "PyYAML": "6.0.5",
+          "jsonschema": "4.26.0",
+          "openai-agents": "0.30.0",
+          "openai": "3.77.0"
+        },
+        "timezone": "UTC"
+      },
+      "plan_signature": "f253eec3054015f2b5770e0a07925e3f7a4ecc8a3acb20b1bbb93d4d44303fde",
+      "report_sha256": "be64bd950cd335ce53ae59275b5ea8c5c511988f08ea1da85e23d8ef9999a00e",
+      "task_hashes": {
+        "return-label": "d61f8f70398b186b4e74fde8cf410fe7ed7faa62ed464a81b1ce7c73a0e9f237"
+      },
+      "agents": {
+        "native": {
+          "count": 1,
+          "passed": 1,
+          "statuses": {
+            "passed": 1
+          },
+          "mean_ms": 1505.0698,
+          "stability": null,
+          "input_tokens": 128,
+          "output_tokens": 7,
+          "cached_tokens": 50,
+          "cache_write_tokens": null,
+          "calls": 1,
+          "tool_calls": 0,
+          "errors": 0,
+          "retries": 0,
+          "cost_usd": 0.0
+        },
+        "chat": {
+          "count": 1,
+          "passed": 1,
+          "statuses": {
+            "passed": 1
+          },
+          "mean_ms": 443.4205,
+          "stability": null,
+          "input_tokens": 128,
+          "output_tokens": 7,
+          "cached_tokens": 127,
+          "cache_write_tokens": null,
+          "calls": 1,
+          "tool_calls": 0,
+          "errors": 0,
+          "retries": 0,
+          "cost_usd": 0.0
+        }
+      },
+      "gate_passed": {
+        "native": true,
+        "chat": true
+      },
+      "trials": [
+        {
+          "agent": "native",
+          "task_id": "return-label",
+          "trial": 1,
+          "status": "passed",
+          "reason": null,
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 1505.0698,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 128,
+              "output_tokens": 7,
+              "cached_tokens": 50,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "chat",
+          "task_id": "return-label",
+          "trial": 1,
+          "status": "passed",
+          "reason": null,
+          "calls": 1,
+          "tool_calls": 0,
+          "elapsed_ms": 443.4205,
+          "judge": null,
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": 128,
+              "output_tokens": 7,
+              "cached_tokens": 127,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "first_judge": {
+      "created": "2027-01-01T13:52:09.384+00:00",
+      "environment": {
+        "engine": "1.0.0rc1",
+        "turn_protocol": "3",
+        "python": "3.12.14",
+        "system": "Windows",
+        "architecture": "AMD64",
+        "dependencies": {
+          "pydantic": "2.14.4",
+          "SQLAlchemy": "2.1.10",
+          "httpx": "0.29.0",
+          "PyYAML": "6.0.5",
+          "jsonschema": "4.26.0",
+          "openai-agents": "0.30.0",
+          "openai": "3.77.0"
+        },
+        "timezone": "UTC"
+      },
+      "plan_signature": "5049267130248cf6dfa6d179115195ec290b26f9a57f355efba56842728ca188",
+      "report_sha256": "a5814195fc5431fcb8aee772466136e337644774537af1ecb61953a519e6a76f",
+      "task_hashes": {
+        "echo": "e9c05d6e8cc3ee159ac61d588e4c2b63f0ad18e08450b7be9ed5416f5b0234e8"
+      },
+      "agents": {
+        "reference": {
+          "count": 1,
+          "passed": 1,
+          "statuses": {
+            "passed": 1
+          },
+          "mean_ms": 2323.986,
+          "stability": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cached_tokens": null,
+          "cache_write_tokens": null,
+          "calls": 2,
+          "tool_calls": 0,
+          "errors": 1,
+          "retries": 0,
+          "cost_usd": 0.0
+        }
+      },
+      "gate_passed": {
+        "reference": true
+      },
+      "trials": [
+        {
+          "agent": "reference",
+          "task_id": "echo",
+          "trial": 1,
+          "status": "passed",
+          "reason": null,
+          "calls": 2,
+          "tool_calls": 0,
+          "elapsed_ms": 2323.986,
+          "judge": {
+            "source": "llm",
+            "model": "es-qwen-local:latest",
+            "score": null,
+            "error": "Judge unavailable"
+          },
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": null,
+              "output_tokens": null,
+              "cached_tokens": null,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            },
+            {
+              "role": "judge",
+              "input_tokens": 203,
+              "output_tokens": 6,
+              "cached_tokens": 50,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "shorter_judge": {
+      "created": "2027-01-01T13:53:09.468+00:00",
+      "environment": {
+        "engine": "1.0.0rc1",
+        "turn_protocol": "3",
+        "python": "3.12.14",
+        "system": "Windows",
+        "architecture": "AMD64",
+        "dependencies": {
+          "pydantic": "2.14.4",
+          "SQLAlchemy": "2.1.10",
+          "httpx": "0.29.0",
+          "PyYAML": "6.0.5",
+          "jsonschema": "4.26.0",
+          "openai-agents": "0.30.0",
+          "openai": "3.77.0"
+        },
+        "timezone": "UTC"
+      },
+      "plan_signature": "f8a7a2c7cfa70f8f535939330e5acfc2e87cbcf769148d8bca9c2fd746b4c3d6",
+      "report_sha256": "8e1a5c9090fe98cac8c5fdc5bfeb0041c3bed3f692589984e7d0478de7e68b93",
+      "task_hashes": {
+        "label": "4fdb08fdeeef66b7591563a243ae227126bde48a736238f53fb9a03a577fcbfb"
+      },
+      "agents": {
+        "reference": {
+          "count": 1,
+          "passed": 1,
+          "statuses": {
+            "passed": 1
+          },
+          "mean_ms": 1555.9163,
+          "stability": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cached_tokens": null,
+          "cache_write_tokens": null,
+          "calls": 2,
+          "tool_calls": 0,
+          "errors": 1,
+          "retries": 0,
+          "cost_usd": 0.0
+        }
+      },
+      "gate_passed": {
+        "reference": true
+      },
+      "trials": [
+        {
+          "agent": "reference",
+          "task_id": "label",
+          "trial": 1,
+          "status": "passed",
+          "reason": null,
+          "calls": 2,
+          "tool_calls": 0,
+          "elapsed_ms": 1555.9163,
+          "judge": {
+            "source": "llm",
+            "model": "es-qwen-local:latest",
+            "score": null,
+            "error": "Judge unavailable"
+          },
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": null,
+              "output_tokens": null,
+              "cached_tokens": null,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            },
+            {
+              "role": "judge",
+              "input_tokens": 202,
+              "output_tokens": 6,
+              "cached_tokens": 112,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "judge_pair": {
+      "created": "2027-01-01T13:53:43.397+00:00",
+      "environment": {
+        "engine": "1.0.0rc1",
+        "turn_protocol": "3",
+        "python": "3.12.14",
+        "system": "Windows",
+        "architecture": "AMD64",
+        "dependencies": {
+          "pydantic": "2.14.4",
+          "SQLAlchemy": "2.1.10",
+          "httpx": "0.29.0",
+          "PyYAML": "6.0.5",
+          "jsonschema": "4.26.0",
+          "openai-agents": "0.30.0",
+          "openai": "3.77.0"
+        },
+        "timezone": "UTC"
+      },
+      "plan_signature": "b840c16b5cb1e6532b5f4b240fb98ba097545c0fb618dfa2c8ff1dfa9fb26389",
+      "report_sha256": "77c73e4f2f3712782063e26ad939090e9e673aba13c0a199f7909ad28b75d2fc",
+      "task_hashes": {
+        "already-lowercase": "9f9bcbc55b0fdf59f133969fa51895449bfa4fa47a790ba4417bbafa1ecd69b5",
+        "needs-lowercase": "8a46ac2f574740f1e103d6edbd3acac1f30d015af5831c6d4b779762ae7a5bf6"
+      },
+      "agents": {
+        "reference": {
+          "count": 2,
+          "passed": 1,
+          "statuses": {
+            "passed": 1,
+            "failed": 1
+          },
+          "mean_ms": 2680.1662,
+          "stability": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cached_tokens": null,
+          "cache_write_tokens": null,
+          "calls": 4,
+          "tool_calls": 0,
+          "errors": 1,
+          "retries": 0,
+          "cost_usd": 0.0
+        }
+      },
+      "gate_passed": {
+        "reference": false
+      },
+      "trials": [
+        {
+          "agent": "reference",
+          "task_id": "already-lowercase",
+          "trial": 1,
+          "status": "passed",
+          "reason": null,
+          "calls": 2,
+          "tool_calls": 0,
+          "elapsed_ms": 2914.3112,
+          "judge": {
+            "source": "llm",
+            "model": "es-qwen-local:latest",
+            "score": 1,
+            "verdict": "equal"
+          },
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": null,
+              "output_tokens": null,
+              "cached_tokens": null,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            },
+            {
+              "role": "judge",
+              "input_tokens": 276,
+              "output_tokens": 14,
+              "cached_tokens": 111,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        },
+        {
+          "agent": "reference",
+          "task_id": "needs-lowercase",
+          "trial": 1,
+          "status": "failed",
+          "reason": "equals",
+          "calls": 2,
+          "tool_calls": 0,
+          "elapsed_ms": 2446.0212,
+          "judge": {
+            "source": "llm",
+            "model": "es-qwen-local:latest",
+            "score": null,
+            "error": "Judge unavailable"
+          },
+          "usage": [
+            {
+              "role": "agent",
+              "input_tokens": null,
+              "output_tokens": null,
+              "cached_tokens": null,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            },
+            {
+              "role": "judge",
+              "input_tokens": 276,
+              "output_tokens": 6,
+              "cached_tokens": 92,
+              "cache_write_tokens": null,
+              "cost_usd": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

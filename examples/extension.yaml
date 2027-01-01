@@ -1,0 +1,10 @@
+label: Community extension
+suite: ../marketplace/tasks/repeat-fruit.yaml
+agents:
+  - name: fruit-v1
+    adapter: fruit-counter
+    revision: '0.1.0'
+    model: tally
+repeats: 2
+run_usd: 0
+daily_usd: 0

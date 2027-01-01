@@ -1,0 +1,11 @@
+# Run from the repository root so examples.local_agent is importable.
+label: Python agent
+suite: meter.json
+agents:
+  - name: simple-meter
+    adapter: python
+    model: python-stdlib
+    target: examples.local_agent:respond
+    revision: '1.0'
+run_usd: 0
+daily_usd: 0

@@ -1,0 +1,631 @@
+{
+  "$defs": {
+    "AgentSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter": {
+          "default": "demo",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+          "title": "Adapter",
+          "type": "string"
+        },
+        "command": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Command",
+          "type": "array"
+        },
+        "endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endpoint"
+        },
+        "key_env": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{1,80}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key Env"
+        },
+        "max_output_tokens": {
+          "default": 1024,
+          "maximum": 65536,
+          "minimum": 1,
+          "title": "Max Output Tokens",
+          "type": "integer"
+        },
+        "model": {
+          "default": "reference",
+          "pattern": "^[\\w][\\w.:/-]{0,160}$",
+          "title": "Model",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Price"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "prompt": {
+          "default": "",
+          "maxLength": 16000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "prompt_version": {
+          "default": "1",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "revision": {
+          "default": "1",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+          "title": "Revision",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z_]\\w*(\\.[a-zA-Z_]\\w*)*:[a-zA-Z_]\\w*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "AgentSpec",
+      "type": "object"
+    },
+    "Environment": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 128,
+          "title": "Files",
+          "type": "object"
+        },
+        "state": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "State",
+          "type": "object"
+        }
+      },
+      "title": "Environment",
+      "type": "object"
+    },
+    "Gate": {
+      "additionalProperties": false,
+      "properties": {
+        "fail_on_warning": {
+          "default": false,
+          "title": "Fail On Warning",
+          "type": "boolean"
+        },
+        "max_cost_growth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0.3,
+          "title": "Max Cost Growth"
+        },
+        "max_drop": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Drop"
+        },
+        "max_time_growth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Time Growth"
+        },
+        "min_success": {
+          "default": 0.9,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Min Success",
+          "type": "number"
+        },
+        "require_cost": {
+          "default": false,
+          "title": "Require Cost",
+          "type": "boolean"
+        }
+      },
+      "title": "Gate",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_calls": {
+          "default": 10,
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Max Calls",
+          "type": "integer"
+        },
+        "max_tokens": {
+          "default": 24000,
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Max Tokens",
+          "type": "integer"
+        },
+        "max_tools": {
+          "default": 12,
+          "maximum": 256,
+          "minimum": 0,
+          "title": "Max Tools",
+          "type": "integer"
+        },
+        "max_usd": {
+          "default": 0.1,
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Max Usd",
+          "type": "number"
+        },
+        "timeout_s": {
+          "default": 30,
+          "exclusiveMinimum": 0,
+          "maximum": 3600,
+          "title": "Timeout S",
+          "type": "number"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "Price": {
+      "additionalProperties": false,
+      "description": "USD per million ordinary, output, cached input and cache-write tokens.",
+      "properties": {
+        "as_of": {
+          "format": "date",
+          "title": "As Of",
+          "type": "string"
+        },
+        "cached": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cached"
+        },
+        "input": {
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Input",
+          "type": "number"
+        },
+        "output": {
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Output",
+          "type": "number"
+        },
+        "source": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "write": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Write"
+        }
+      },
+      "required": [
+        "input",
+        "output",
+        "source",
+        "as_of"
+      ],
+      "title": "Price",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "default": "correctness",
+          "enum": [
+            "completion",
+            "correctness",
+            "adherence",
+            "tools",
+            "efficiency",
+            "cost",
+            "stability"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "equals",
+            "contains",
+            "not_contains",
+            "range",
+            "schema",
+            "file",
+            "absent",
+            "state",
+            "tool_order",
+            "tool_args",
+            "unit",
+            "plugin",
+            "length"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "maxLength": 140,
+          "title": "Label",
+          "type": "string"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "path": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Path",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "weight": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "Suite": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "tasks": {
+          "items": {
+            "$ref": "#/$defs/Task"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Tasks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "tasks"
+      ],
+      "title": "Suite",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_tools": {
+          "items": {
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Allowed Tools",
+          "type": "array"
+        },
+        "category": {
+          "default": "custom",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+          "title": "Category",
+          "type": "string"
+        },
+        "cleanup": {
+          "default": "discard",
+          "enum": [
+            "discard",
+            "snapshot"
+          ],
+          "title": "Cleanup",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "environment": {
+          "$ref": "#/$defs/Environment"
+        },
+        "expected": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "forbidden": {
+          "items": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Forbidden",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "input": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Input",
+          "type": "object"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "min_score": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Min Score",
+          "type": "number"
+        },
+        "name": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/Rule"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Rules",
+          "type": "array"
+        },
+        "version": {
+          "default": "1",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "input",
+        "expected"
+      ],
+      "title": "Task",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "agents": {
+      "items": {
+        "$ref": "#/$defs/AgentSpec"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Agents",
+      "type": "array"
+    },
+    "concurrency": {
+      "default": 4,
+      "maximum": 64,
+      "minimum": 1,
+      "title": "Concurrency",
+      "type": "integer"
+    },
+    "daily_usd": {
+      "default": 2,
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Daily Usd",
+      "type": "number"
+    },
+    "gate": {
+      "$ref": "#/$defs/Gate"
+    },
+    "judge": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AgentSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "label": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Label",
+      "type": "string"
+    },
+    "repeats": {
+      "default": 1,
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Repeats",
+      "type": "integer"
+    },
+    "retries": {
+      "default": 0,
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Retries",
+      "type": "integer"
+    },
+    "run_usd": {
+      "default": 1,
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Run Usd",
+      "type": "number"
+    },
+    "suite": {
+      "$ref": "#/$defs/Suite"
+    },
+    "weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "propertyNames": {
+        "enum": [
+          "completion",
+          "correctness",
+          "adherence",
+          "tools",
+          "efficiency",
+          "cost",
+          "stability"
+        ]
+      },
+      "title": "Weights",
+      "type": "object"
+    }
+  },
+  "required": [
+    "suite"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

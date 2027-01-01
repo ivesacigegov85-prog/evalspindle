@@ -1,0 +1,18 @@
+label: Tag preservation versus normalization
+suite: tag-scan
+agents:
+  - name: original
+    model: quick
+    prompt_version: '1'
+    prompt: Preserve case
+  - name: normalized
+    model: quick
+    prompt_version: '2'
+    prompt: Normalize case
+repeats: 3
+concurrency: 2
+gate:
+  # Permit an intentionally failing control in this demonstration.
+  min_success: 0
+  max_drop: 0
+  max_cost_growth: 0.30

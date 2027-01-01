@@ -1,0 +1,39 @@
+name: Bug report
+description: Describe an unexpected outcome with a minimal synthetic reproduction.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For vulnerabilities, follow SECURITY.md. Remove API keys, private data and model transcripts before posting.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: EvalSpindle version, OS, Python, browser or Docker versions as applicable
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Include a small synthetic definition, CLI arguments or UI steps. Omit secrets and approval codes.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected outcome
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual outcome and redacted evidence
+    validations:
+      required: true
+  - type: dropdown
+    id: repeat
+    attributes:
+      label: Frequency
+      options: ["Every run", "Intermittent", "Once", "Unknown"]

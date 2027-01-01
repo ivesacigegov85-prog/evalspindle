@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "evalspindle-fruit-example"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Local example extension for an existing EvalSpindle installation"
+license = "MIT"
+
+[project.entry-points."evalspindle.plugins"]
+fruit = "fruit_plugin:register"
+
+[tool.hatch.build.targets.wheel]
+packages = ["fruit_plugin"]

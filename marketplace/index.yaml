@@ -1,0 +1,74 @@
+version: 1
+entries:
+  - id: core
+    kind: suite
+    name: Core 36
+    version: '1'
+    path: evalspindle/benchmarks/tasks
+    license: MIT
+    origin: Original synthetic tasks
+    requires: []
+  - id: parts-total
+    kind: task
+    name: Count accepted parts
+    version: '1'
+    path: examples/total.yaml
+    license: MIT
+    origin: Original synthetic inventory
+    requires: []
+  - id: repeat-fruit
+    kind: task
+    name: Repeated fruit labels
+    version: '1'
+    path: marketplace/tasks/repeat-fruit.yaml
+    license: MIT
+    origin: Original synthetic fruit labels
+    requires: [fruit-counter, unordered, tally]
+  - id: fruit-counter
+    kind: adapter
+    name: Two-turn fruit counter
+    version: '0.1.0'
+    path: examples/extension/fruit_plugin/__init__.py
+    license: MIT
+    origin: Repository example
+    requires: [tally]
+  - id: tally
+    kind: tool
+    name: Count labels in simulated state
+    version: '0.1.0'
+    path: examples/extension/fruit_plugin/__init__.py
+    license: MIT
+    origin: Repository example
+    requires: []
+  - id: unordered
+    kind: grader
+    name: Compare string multisets
+    version: '0.1.0'
+    path: examples/extension/fruit_plugin/__init__.py
+    license: MIT
+    origin: Repository example
+    requires: []
+  - id: labels
+    kind: dataset
+    name: Fruit labels with reference sets
+    version: '1'
+    path: marketplace/datasets/labels.json
+    license: MIT
+    origin: Four original synthetic cases
+    requires: []
+  - id: triage
+    kind: template
+    name: Plain text failure list
+    version: '1'
+    path: marketplace/templates/triage.py
+    license: MIT
+    origin: Repository example
+    requires: []
+  - id: gallery
+    kind: template
+    name: Offline report library
+    version: '1'
+    path: marketplace/templates/gallery.py
+    license: MIT
+    origin: Repository example
+    requires: []

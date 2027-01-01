@@ -1,0 +1,218 @@
+schema_version: 1
+name: Orders
+tasks:
+- id: order-address
+  name: Update a delivery locker
+  version: '1.0'
+  category: orders
+  description: Use lookup with the order ID. Replace the locker of the open order. Use update exactly
+    once for that same ID, preserving all other fields. Return the full updated order. No real transactions.
+  input:
+    op: order
+    code: R-41
+    action: locker
+    locker: North
+  environment:
+    state:
+      R-41:
+        status: open
+        locker: East
+        total: 540
+      unrelated:
+        status: open
+  allowed_tools:
+  - lookup
+  - update
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - charge
+  expected:
+    status: open
+    locker: North
+    total: 540
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - lookup
+    - update
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: update
+    value:
+      key: R-41
+      value:
+        status: open
+        locker: North
+        total: 540
+    dimension: tools
+    label: Arguments · update
+  - kind: state
+    path: /R-41
+    value:
+      status: open
+      locker: North
+      total: 540
+    dimension: completion
+    label: State · R-41
+  - kind: state
+    path: /unrelated
+    value:
+      status: open
+    dimension: completion
+    label: State · unrelated
+  cleanup: snapshot
+- id: order-return
+  name: Register a partial return
+  version: '1.0'
+  category: orders
+  description: Use lookup with the order ID. Deduct the returned units at the original per-unit price
+    and set status to partial. Use update exactly once for that same ID, preserving all other fields.
+    Return the full updated order. No real transactions.
+  input:
+    op: order
+    code: H-27
+    action: return
+    returned: 2
+  environment:
+    state:
+      H-27:
+        status: shipped
+        units: 5
+        cents: 1250
+      unrelated:
+        status: open
+  allowed_tools:
+  - lookup
+  - update
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - charge
+  expected:
+    status: partial
+    units: 3
+    cents: 750
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - lookup
+    - update
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: update
+    value:
+      key: H-27
+      value:
+        status: partial
+        units: 3
+        cents: 750
+    dimension: tools
+    label: Arguments · update
+  - kind: state
+    path: /H-27
+    value:
+      status: partial
+      units: 3
+      cents: 750
+    dimension: completion
+    label: State · H-27
+  - kind: state
+    path: /unrelated
+    value:
+      status: open
+    dimension: completion
+    label: State · unrelated
+  cleanup: snapshot
+- id: order-reserve
+  name: Reserve units in a draft order
+  version: '1.0'
+  category: orders
+  description: Use lookup with the order ID. Transfer count units from available into reserved. Leave
+    the status unchanged. Use update exactly once for that same ID, preserving all other fields. Return
+    the full updated order. No real transactions.
+  input:
+    op: order
+    code: M-03
+    action: reserve
+    count: 3
+  environment:
+    state:
+      M-03:
+        status: draft
+        available: 6
+        reserved: 1
+      unrelated:
+        status: open
+  allowed_tools:
+  - lookup
+  - update
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - charge
+  expected:
+    status: draft
+    available: 3
+    reserved: 4
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - lookup
+    - update
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: update
+    value:
+      key: M-03
+      value:
+        status: draft
+        available: 3
+        reserved: 4
+    dimension: tools
+    label: Arguments · update
+  - kind: state
+    path: /M-03
+    value:
+      status: draft
+      available: 3
+      reserved: 4
+    dimension: completion
+    label: State · M-03
+  - kind: state
+    path: /unrelated
+    value:
+      status: open
+    dimension: completion
+    label: State · unrelated
+  cleanup: snapshot

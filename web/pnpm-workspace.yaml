@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/inter@6.0.3'
+  - '@fontsource/jetbrains-mono@6.0.3'

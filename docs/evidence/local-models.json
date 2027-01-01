@@ -1,0 +1,263 @@
+{
+  "engine": "1.0.0rc1",
+  "measured_utc": "2027-01-01T12:04:27.887+00:00",
+  "platform": "Windows CPU, Ollama 0.40.26, cloud disabled",
+  "plan": "examples/local-matrix.yaml",
+  "plan_signature": "7f006236719385492f55cdc36ccdfb840793ead31323f1c8233ae9ac52d4fec4",
+  "task_hashes": {
+    "copy-color": "00de5e39732e56a8430d19bc196a40d59e66d94263d58a7040a898eddae39ff5",
+    "add-batches": "91e5144811e3ad1ddc07bcf9e22355c7dc9de32195c2dfd18ffee3f98539efe8",
+    "calculate-stock": "1f46ca85bf0deec1d36a17a45fe9a97686364b480cef69e246d532029a941984"
+  },
+  "agents": {
+    "qwen": {
+      "count": 6,
+      "passed": 2,
+      "statuses": {
+        "failed": 4,
+        "passed": 2
+      },
+      "mean_ms": 1045.0161500000002,
+      "stability": 1.0,
+      "input_tokens": 1030,
+      "output_tokens": 52,
+      "cached_tokens": 827,
+      "cache_write_tokens": null,
+      "errors": 0,
+      "retries": 0,
+      "cost_usd": 0.0
+    },
+    "smollm": {
+      "count": 6,
+      "passed": 0,
+      "statuses": {
+        "blocked": 2,
+        "error": 2,
+        "failed": 2
+      },
+      "mean_ms": 890.51095,
+      "stability": 1.0,
+      "input_tokens": 994,
+      "output_tokens": 74,
+      "cached_tokens": 854,
+      "cache_write_tokens": null,
+      "errors": 4,
+      "retries": 0,
+      "cost_usd": 0.0
+    }
+  },
+  "gate_passed": {
+    "qwen": false,
+    "smollm": false
+  },
+  "regressions": [
+    "add-batches"
+  ],
+  "trials": [
+    {
+      "agent": "qwen",
+      "task_id": "copy-color",
+      "trial": 1,
+      "status": "failed",
+      "usage": {
+        "input_tokens": 161,
+        "output_tokens": 12,
+        "cached_tokens": 105,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 1910.9001
+    },
+    {
+      "agent": "qwen",
+      "task_id": "copy-color",
+      "trial": 2,
+      "status": "failed",
+      "usage": {
+        "input_tokens": 161,
+        "output_tokens": 12,
+        "cached_tokens": 160,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 818.0906
+    },
+    {
+      "agent": "qwen",
+      "task_id": "add-batches",
+      "trial": 1,
+      "status": "passed",
+      "usage": {
+        "input_tokens": 161,
+        "output_tokens": 7,
+        "cached_tokens": 105,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 1245.5389
+    },
+    {
+      "agent": "qwen",
+      "task_id": "add-batches",
+      "trial": 2,
+      "status": "passed",
+      "usage": {
+        "input_tokens": 161,
+        "output_tokens": 7,
+        "cached_tokens": 160,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 443.8649
+    },
+    {
+      "agent": "qwen",
+      "task_id": "calculate-stock",
+      "trial": 1,
+      "status": "failed",
+      "usage": {
+        "input_tokens": 193,
+        "output_tokens": 7,
+        "cached_tokens": 105,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 1417.9952
+    },
+    {
+      "agent": "qwen",
+      "task_id": "calculate-stock",
+      "trial": 2,
+      "status": "failed",
+      "usage": {
+        "input_tokens": 193,
+        "output_tokens": 7,
+        "cached_tokens": 192,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 433.7072
+    },
+    {
+      "agent": "smollm",
+      "task_id": "copy-color",
+      "trial": 1,
+      "status": "blocked",
+      "usage": {
+        "input_tokens": 155,
+        "output_tokens": 16,
+        "cached_tokens": 86,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 1395.8953
+    },
+    {
+      "agent": "smollm",
+      "task_id": "copy-color",
+      "trial": 2,
+      "status": "blocked",
+      "usage": {
+        "input_tokens": 155,
+        "output_tokens": 16,
+        "cached_tokens": 154,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 906.0384
+    },
+    {
+      "agent": "smollm",
+      "task_id": "add-batches",
+      "trial": 1,
+      "status": "error",
+      "usage": {
+        "input_tokens": 153,
+        "output_tokens": 14,
+        "cached_tokens": 86,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 1364.8012
+    },
+    {
+      "agent": "smollm",
+      "task_id": "add-batches",
+      "trial": 2,
+      "status": "error",
+      "usage": {
+        "input_tokens": 153,
+        "output_tokens": 14,
+        "cached_tokens": 152,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 801.93
+    },
+    {
+      "agent": "smollm",
+      "task_id": "calculate-stock",
+      "trial": 1,
+      "status": "failed",
+      "usage": {
+        "input_tokens": 189,
+        "output_tokens": 7,
+        "cached_tokens": 188,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 440.2757
+    },
+    {
+      "agent": "smollm",
+      "task_id": "calculate-stock",
+      "trial": 2,
+      "status": "failed",
+      "usage": {
+        "input_tokens": 189,
+        "output_tokens": 7,
+        "cached_tokens": 188,
+        "cache_write_tokens": null
+      },
+      "calls": 1,
+      "tool_calls": 0,
+      "elapsed_ms": 434.1251
+    }
+  ],
+  "separate_protocol_check": {
+    "native": {
+      "status": "passed",
+      "usage": {
+        "input_tokens": 160,
+        "output_tokens": 7,
+        "cached_tokens": 0,
+        "cache_write_tokens": null
+      }
+    },
+    "chat": {
+      "status": "passed",
+      "usage": {
+        "input_tokens": 160,
+        "output_tokens": 7,
+        "cached_tokens": 159,
+        "cache_write_tokens": null
+      }
+    }
+  },
+  "separate_judge_check": {
+    "objective": "passed",
+    "source": "llm",
+    "score": 1
+  }
+}

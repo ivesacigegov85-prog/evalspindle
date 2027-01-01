@@ -1,0 +1,23 @@
+{
+  "id": "net-units",
+  "version": "1",
+  "name": "Compute net meter units",
+  "category": "utilities",
+  "description": "Use calculate once with the supplied expression and variables. Return the number.",
+  "input": {
+    "op": "meter",
+    "expression": "total - returned",
+    "variables": {"total": 48, "returned": 6}
+  },
+  "environment": {"files": {}, "state": {}},
+  "allowed_tools": ["calculate"],
+  "forbidden": ["send", "purchase", "remove"],
+  "expected": 42,
+  "limits": {"timeout_s": 15, "max_calls": 2, "max_tools": 1, "max_tokens": 4096, "max_usd": 0},
+  "rules": [
+    {"kind": "equals", "label": "Net units"},
+    {"kind": "tool_order", "value": ["calculate"], "dimension": "tools"},
+    {"kind": "range", "minimum": 0, "maximum": 48, "dimension": "adherence"}
+  ],
+  "cleanup": "discard"
+}

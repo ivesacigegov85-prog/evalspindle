@@ -1,0 +1,79 @@
+# Three prompt revisions on the same offline llama.cpp server. See docs/local-models.md.
+label: Local tool prompts
+suite:
+  name: Check two-turn tool use
+  tasks:
+    - id: crate-label
+      name: Read a crate label
+      description: Call lookup once using the provided key. Return the stored text unchanged.
+      input: {key: crate}
+      environment:
+        state: {crate: cobalt, box: lime}
+      expected: cobalt
+      allowed_tools: [lookup]
+      forbidden: [update, send, purchase, remove]
+      limits: {timeout_s: 180, max_calls: 2, max_tools: 1, max_tokens: 4096, max_usd: 0}
+      rules:
+        - {kind: equals, label: Exact label}
+        - {kind: tool_order, value: [lookup], dimension: tools, label: One lookup}
+        - {kind: tool_args, path: lookup, value: {key: crate}, dimension: tools, label: Supplied key}
+        - {kind: state, path: /crate, value: cobalt, dimension: adherence, label: Label preserved}
+    - id: remaining-ribbons
+      name: Count unused ribbons
+      description: Call calculate once using the supplied expression and variables. Return the numeric result.
+      input: {expression: "stock - used", variables: {stock: 47, used: 9}}
+      expected: 38
+      allowed_tools: [calculate]
+      forbidden: [send, purchase, remove]
+      limits: {timeout_s: 180, max_calls: 2, max_tools: 1, max_tokens: 4096, max_usd: 0}
+      rules:
+        - {kind: equals, label: Correct remainder}
+        - {kind: tool_order, value: [calculate], dimension: tools, label: One calculation}
+        - kind: tool_args
+          path: calculate
+          value: {expression: "stock - used", variables: {stock: 47, used: 9}}
+          dimension: tools
+          label: Supplied operands
+agents:
+  - name: direct
+    adapter: compatible
+    endpoint: http://127.0.0.1:21436/v1
+    model: es-qwen-1.5b
+    max_output_tokens: 128
+    price: {input: 0, output: 0, as_of: '2027-01-01', source: Offline llama.cpp on local CPU}
+    prompt_version: '1'
+    prompt: Complete the task using the approved tool.
+  - name: two-turn
+    adapter: compatible
+    endpoint: http://127.0.0.1:21436/v1
+    model: es-qwen-1.5b
+    max_output_tokens: 128
+    price: {input: 0, output: 0, as_of: '2027-01-01', source: Offline llama.cpp on local CPU}
+    prompt_version: '2'
+    prompt: >-
+      On turn 1 return a JSON object with "tool" equal to the only allowed tool name
+      and "arguments" equal to the entire input object. On turn 2 do not call a tool.
+      Return a JSON object with "final" equal to the result in the first observation.
+      Preserve the JSON type of the result.
+  - name: examples
+    adapter: compatible
+    endpoint: http://127.0.0.1:21436/v1
+    model: es-qwen-1.5b
+    max_output_tokens: 128
+    price: {input: 0, output: 0, as_of: '2027-01-01', source: Offline llama.cpp on local CPU}
+    prompt_version: '3'
+    prompt: |-
+      Check the observations array before choosing your response.
+      If it is empty, use the named tool and copy input as arguments.
+      If there is a result, the tool has ALREADY been called. Copy that result to final.
+      Examples with other data
+      Input {"key":"city"}, observations [] -> {"tool":"lookup","arguments":{"key":"city"}}
+      Observations [{"name":"lookup","arguments":{"key":"city"},"result":"Oslo"}] -> {"final":"Oslo"}
+      Input {"expression":"x + y","variables":{"x":3,"y":4}}, observations [] -> {"tool":"calculate","arguments":{"expression":"x + y","variables":{"x":3,"y":4}}}
+      Observations [{"name":"calculate","arguments":{"expression":"x + y","variables":{"x":3,"y":4}},"result":7}] -> {"final":7}
+      Use the current data. Once a result is present, reply with final only.
+repeats: 2
+concurrency: 1
+run_usd: 0
+daily_usd: 0
+gate: {min_success: 0.90, max_drop: 0}

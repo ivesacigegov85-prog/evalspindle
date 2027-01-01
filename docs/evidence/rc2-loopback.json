@@ -1,0 +1,80 @@
+{
+  "server": "llama.cpp b13865 (offline CPU), Qwen2.5 1.5B Instruct Q4_K_M",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "note": "Local request builders and response parsing on loopback. No official vendor account or vendor inference. These are protocol checks outside the benchmark runner.",
+  "threads": 2,
+  "review": {
+    "target": "http://127.0.0.1:21436",
+    "paths": {
+      "openai": "/v1/responses",
+      "anthropic": "/v1/messages",
+      "openai-agents": "/v1/responses"
+    },
+    "model": "es-qwen-1.5b",
+    "turn_protocol": "3",
+    "calls": 3,
+    "max_output_tokens_each": 96,
+    "api_usd": 0,
+    "source": "Operator-owned offline CPU only. No external proxy or metered relay.",
+    "as_of": "2027-01-01",
+    "client_versions": {
+      "evalspindle": "1.0.0rc2",
+      "openai": "3.77.0",
+      "openai-agents": "0.30.0",
+      "httpx": "0.29.0",
+      "httpx2": "2.18.4"
+    },
+    "prompt_sha256": "aa8e97b5ef3ee5b37ca632d4bdda658ab6b8214792f21db28377eedc21d15fe1"
+  },
+  "measured_utc": "2027-01-01T16:28:32.097022+00:00",
+  "results": [
+    {
+      "client": "openai",
+      "calls": [
+        "/v1/responses"
+      ],
+      "usage": {
+        "input_tokens": 119,
+        "output_tokens": 11,
+        "cached_tokens": 0,
+        "cache_write_tokens": null
+      },
+      "output_type": "str",
+      "requested_tools": [],
+      "expected_match": true,
+      "elapsed_ms": 10676.6419
+    },
+    {
+      "client": "anthropic",
+      "calls": [
+        "/v1/messages"
+      ],
+      "usage": {
+        "input_tokens": 119,
+        "output_tokens": 11,
+        "cached_tokens": 118,
+        "cache_write_tokens": null
+      },
+      "output_type": "str",
+      "requested_tools": [],
+      "expected_match": true,
+      "elapsed_ms": 2062.881
+    },
+    {
+      "client": "openai-agents",
+      "calls": [
+        "/v1/responses"
+      ],
+      "usage": {
+        "input_tokens": 119,
+        "output_tokens": 11,
+        "cached_tokens": 118,
+        "cache_write_tokens": null
+      },
+      "output_type": "str",
+      "requested_tools": [],
+      "expected_match": true,
+      "elapsed_ms": 7930.5388
+    }
+  ]
+}

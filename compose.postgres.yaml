@@ -1,0 +1,22 @@
+services:
+  studio:
+    environment:
+      EVALSPINDLE_DB: "postgresql://evalspindle:${EVALSPINDLE_PG_PASSWORD:?Provide a unique URL-safe password}@db:5432/evalspindle"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: evalspindle
+      POSTGRES_DB: evalspindle
+      POSTGRES_PASSWORD: "${EVALSPINDLE_PG_PASSWORD:?Provide a unique URL-safe password}"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "evalspindle", "-d", "evalspindle"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+volumes:
+  postgres:

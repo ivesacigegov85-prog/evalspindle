@@ -1,0 +1,229 @@
+{
+  "scope": "Windows x86-64 local CPU, API fees only, shared host. Use the run IDs to view the recordings in the extended offline archive. No hosted provider calls or billing.",
+  "version": "1.0.0rc2",
+  "programs": {
+    "tools": "llama.cpp b13865, Qwen2.5 1.5B Instruct Q4_K_M, examples/llama-cpp.yaml",
+    "ollama": "Ollama 0.40.26, examples/local-matrix.yaml",
+    "judge": "Ollama 0.40.26, examples/judge-pair.yaml"
+  },
+  "runs": {
+    "tools-2t": {
+      "report_sha256": "23629c20a6a04908bbd4a54ca476aaaaa27f96eace3bb480def843b1193a1a7f",
+      "run_id": "1f573494e3a44535ac0a359fb8195e7b",
+      "threads": 2,
+      "task_hashes": {
+        "crate-label": "9bf42e4a63a575a2eb4b324fe084f948b43eb06e58a7edd427386ccac40d8a44",
+        "remaining-ribbons": "d58a5c3124919c16797288842f267a444d14a62c78fe850a7d2ffd8066ada2ad"
+      },
+      "gate_passed": false,
+      "metrics": {
+        "count": 12,
+        "passed": 11,
+        "errors": 0,
+        "retries": 0,
+        "calls": 23,
+        "tool_calls": 11,
+        "cost_usd": 0.0,
+        "held_usd": 0.0,
+        "input_tokens": 6100,
+        "output_tokens": 348,
+        "cached_tokens": 3821,
+        "cache_write_tokens": null,
+        "stability": 0.9166666666666666,
+        "mean_ms": 24774.659366666663,
+        "p95_ms": 53534.4234
+      },
+      "agents": {
+        "direct": {
+          "count": 4,
+          "passed": 4,
+          "tool_calls": 4,
+          "stability": 1.0,
+          "mean_ms": 21615.37005
+        },
+        "two-turn": {
+          "count": 4,
+          "passed": 4,
+          "tool_calls": 4,
+          "stability": 1.0,
+          "mean_ms": 22920.973149999998
+        },
+        "examples": {
+          "count": 4,
+          "passed": 3,
+          "tool_calls": 3,
+          "stability": 0.75,
+          "mean_ms": 29787.6349
+        }
+      },
+      "failure": {
+        "agent": "examples",
+        "task": "remaining-ribbons",
+        "repeat": 2,
+        "returned_keys": [
+          "arguments",
+          "tool",
+          "turn"
+        ],
+        "failed_checks": [
+          "equals",
+          "tool_order",
+          "tool_args"
+        ],
+        "executed_tools": 0
+      }
+    },
+    "tools-3t": {
+      "report_sha256": "e3b6b2f350abc2fd69f5fcc2625518d6f2a8195f2f5b13c61c85b41231fb4f1c",
+      "run_id": "9d50394943544ae4a21ad29ad1d724ec",
+      "threads": 3,
+      "task_hashes": {
+        "crate-label": "9bf42e4a63a575a2eb4b324fe084f948b43eb06e58a7edd427386ccac40d8a44",
+        "remaining-ribbons": "d58a5c3124919c16797288842f267a444d14a62c78fe850a7d2ffd8066ada2ad"
+      },
+      "gate_passed": true,
+      "metrics": {
+        "count": 12,
+        "passed": 12,
+        "errors": 0,
+        "retries": 0,
+        "calls": 24,
+        "tool_calls": 12,
+        "cost_usd": 0.0,
+        "held_usd": 0.0,
+        "input_tokens": 6500,
+        "output_tokens": 355,
+        "cached_tokens": 4220,
+        "cache_write_tokens": null,
+        "stability": 1.0,
+        "mean_ms": 14342.320341666666,
+        "p95_ms": 29955.3995
+      },
+      "agents": {
+        "direct": {
+          "count": 4,
+          "passed": 4,
+          "tool_calls": 4,
+          "stability": 1.0,
+          "mean_ms": 14353.4162
+        },
+        "two-turn": {
+          "count": 4,
+          "passed": 4,
+          "tool_calls": 4,
+          "stability": 1.0,
+          "mean_ms": 11337.87255
+        },
+        "examples": {
+          "count": 4,
+          "passed": 4,
+          "tool_calls": 4,
+          "stability": 1.0,
+          "mean_ms": 17335.672275
+        }
+      }
+    },
+    "ollama": {
+      "report_sha256": "25893ed94352f89f477bfeb3d5e97ca8157b2229cd3b963192d329b7f394323b",
+      "run_id": "763dc4f83e6a4d07b5fe425971a556aa",
+      "threads": null,
+      "task_hashes": {
+        "copy-color": "00de5e39732e56a8430d19bc196a40d59e66d94263d58a7040a898eddae39ff5",
+        "add-batches": "91e5144811e3ad1ddc07bcf9e22355c7dc9de32195c2dfd18ffee3f98539efe8",
+        "calculate-stock": "1f46ca85bf0deec1d36a17a45fe9a97686364b480cef69e246d532029a941984"
+      },
+      "gate_passed": false,
+      "metrics": {
+        "count": 12,
+        "passed": 2,
+        "errors": 0,
+        "retries": 0,
+        "calls": 12,
+        "tool_calls": 0,
+        "cost_usd": 0.0,
+        "held_usd": 0.0,
+        "input_tokens": 1772,
+        "output_tokens": 110,
+        "cached_tokens": 987,
+        "cache_write_tokens": null,
+        "stability": 1.0,
+        "mean_ms": 2012.7940833333332,
+        "p95_ms": 5028.7993
+      },
+      "agents": {
+        "qwen": {
+          "count": 6,
+          "passed": 2,
+          "tool_calls": 0,
+          "stability": 1.0,
+          "mean_ms": 2329.477033333333
+        },
+        "smollm": {
+          "count": 6,
+          "passed": 0,
+          "tool_calls": 0,
+          "stability": 1.0,
+          "mean_ms": 1696.111133333333
+        }
+      }
+    },
+    "judge": {
+      "report_sha256": "3a134b007f3ae23f634d89adcbdd6926cd571eff7d77f10d9be007b278e00d7d",
+      "run_id": "e57ac0dae3fb4d41a35e89eaf7d1855f",
+      "threads": null,
+      "task_hashes": {
+        "already-lowercase": "9f9bcbc55b0fdf59f133969fa51895449bfa4fa47a790ba4417bbafa1ecd69b5",
+        "needs-lowercase": "8a46ac2f574740f1e103d6edbd3acac1f30d015af5831c6d4b779762ae7a5bf6"
+      },
+      "gate_passed": false,
+      "metrics": {
+        "count": 2,
+        "passed": 1,
+        "errors": 1,
+        "retries": 0,
+        "calls": 4,
+        "tool_calls": 0,
+        "cost_usd": 0.0,
+        "held_usd": 0.0,
+        "input_tokens": null,
+        "output_tokens": null,
+        "cached_tokens": null,
+        "cache_write_tokens": null,
+        "stability": null,
+        "mean_ms": 3779.1833500000002,
+        "p95_ms": 4585.9911
+      },
+      "agents": {
+        "reference": {
+          "count": 2,
+          "passed": 1,
+          "tool_calls": 0,
+          "stability": null,
+          "mean_ms": 3779.1833500000002
+        }
+      },
+      "objective_and_judge": [
+        {
+          "task": "already-lowercase",
+          "status": "passed",
+          "judge": {
+            "source": "llm",
+            "model": "es-qwen-local:latest",
+            "score": 1,
+            "verdict": "equal"
+          }
+        },
+        {
+          "task": "needs-lowercase",
+          "status": "failed",
+          "judge": {
+            "source": "llm",
+            "model": "es-qwen-local:latest",
+            "score": null,
+            "error": "Judge unavailable"
+          }
+        }
+      ]
+    }
+  }
+}

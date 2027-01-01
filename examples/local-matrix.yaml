@@ -1,0 +1,52 @@
+# Loopback only. See docs/local-models.md for the two reviewed local model aliases.
+label: Local CPU comparison
+suite:
+  name: Synthetic labels, totals and tools
+  tasks:
+    - id: copy-color
+      name: Return a label
+      description: 'Copy the value of color. Respond as {"final":"<color>"} with no extra text.'
+      input: {color: amber}
+      expected: amber
+      limits: {timeout_s: 180, max_calls: 1, max_tools: 0, max_tokens: 2048, max_usd: 0}
+    - id: add-batches
+      name: Combine two batches
+      description: 'Add the two quantities. Return the sum as an integer in the final field.'
+      input: {quantities: [8, 11]}
+      expected: 19
+      limits: {timeout_s: 180, max_calls: 1, max_tools: 0, max_tokens: 2048, max_usd: 0}
+      rules:
+        - {kind: equals, label: Exact sum}
+        - {kind: schema, value: {type: integer}, dimension: adherence, label: Integer}
+    - id: calculate-stock
+      name: Check remaining stock
+      description: 'Call calculate once with the supplied expression and variables. After receiving the observation, return its numeric result in the final field.'
+      input: {expression: "total - used", variables: {total: 42, used: 13}}
+      expected: 29
+      allowed_tools: [calculate]
+      forbidden: [send, purchase, remove]
+      limits: {timeout_s: 180, max_calls: 2, max_tools: 1, max_tokens: 4096, max_usd: 0}
+      rules:
+        - {kind: equals, label: Correct remainder}
+        - {kind: tool_order, value: [calculate], dimension: tools, label: One calculation}
+        - kind: tool_args
+          path: calculate
+          value: {expression: "total - used", variables: {total: 42, used: 13}}
+          dimension: tools
+          label: Supplied operands
+agents:
+  - name: qwen
+    adapter: ollama
+    model: es-qwen-local:latest
+    endpoint: http://127.0.0.1:21435
+    max_output_tokens: 96
+  - name: smollm
+    adapter: ollama
+    model: es-smol-local:latest
+    endpoint: http://127.0.0.1:21435
+    max_output_tokens: 96
+repeats: 2
+concurrency: 1
+run_usd: 0
+daily_usd: 0
+gate: {min_success: 0.90, max_drop: 0}

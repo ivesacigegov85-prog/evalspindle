@@ -1,0 +1,6 @@
+[
+  {"labels":["plum","pear","pear","fig","plum","plum"],"minimum":2,"expected":["pear","plum"]},
+  {"labels":["pear","date","date","fig"],"minimum":3,"expected":[]},
+  {"labels":["kiwi","kiwi","lime","lime","lime"],"minimum":2,"expected":["kiwi","lime"]},
+  {"labels":[],"minimum":1,"expected":[]}
+]

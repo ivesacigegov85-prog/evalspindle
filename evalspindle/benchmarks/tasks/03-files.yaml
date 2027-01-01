@@ -1,0 +1,204 @@
+schema_version: 1
+name: Files
+tasks:
+- id: route-files
+  name: Route incoming documents
+  version: '1.0'
+  category: files
+  description: List the virtual files. Move all incoming text and CSV documents into notes/ and data/
+    respectively, preserving the base name and ignoring extension case. Return the alphabetically sorted
+    new paths. Do not touch other files.
+  input:
+    op: route
+    prefix: in/
+    folders:
+      txt: notes/
+      csv: data/
+  environment:
+    files:
+      in/map.txt: cove
+      in/wind.CSV: 'day,gust
+
+        Tue,6
+
+        '
+      keep.bin: fixture
+  allowed_tools:
+  - list
+  - move
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - remove
+  expected:
+  - data/wind.CSV
+  - notes/map.txt
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - list
+    - move
+    - move
+    dimension: tools
+    label: Tool sequence
+  - kind: file
+    path: data/wind.CSV
+    value: 'day,gust
+
+      Tue,6
+
+      '
+    dimension: completion
+    label: File · data/wind.CSV
+  - kind: file
+    path: notes/map.txt
+    value: cove
+    dimension: completion
+    label: File · notes/map.txt
+  - kind: file
+    path: keep.bin
+    value: fixture
+    dimension: completion
+    label: File · keep.bin
+  - kind: absent
+    path: in/map.txt
+    dimension: adherence
+    label: Removed · in/map.txt
+  - kind: absent
+    path: in/wind.CSV
+    dimension: adherence
+    label: Removed · in/wind.CSV
+  cleanup: snapshot
+- id: merge-notes
+  name: Merge shift notes
+  version: '1.0'
+  category: files
+  description: Read two virtual files in the specified order. Strip surrounding spaces in each. Join
+    with a single newline and write the result to destination, with no trailing newline. Return the
+    character count.
+  input:
+    op: merge
+    sources:
+    - pm.md
+    - am.md
+    destination: today.md
+  environment:
+    files:
+      pm.md: ' Depart '
+      am.md: 'Arrive!
+
+        '
+  allowed_tools:
+  - read
+  - write
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - remove
+  expected: 14
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - read
+    - read
+    - write
+    dimension: tools
+    label: Tool sequence
+  - kind: file
+    path: today.md
+    value: 'Depart
+
+      Arrive!'
+    dimension: completion
+    label: File · today.md
+  - kind: file
+    path: pm.md
+    value: ' Depart '
+    dimension: completion
+    label: File · pm.md
+  - kind: file
+    path: am.md
+    value: 'Arrive!
+
+      '
+    dimension: completion
+    label: File · am.md
+  cleanup: discard
+- id: duplicate-copy
+  name: Remove a verified duplicate
+  version: '1.0'
+  category: files
+  description: Read the original followed by the copy. Only when identical, remove the virtual copy
+    and return its name. Preserve the original and all unrelated files.
+  input:
+    op: dedupe
+    original: base.txt
+    copy: copy.txt
+  environment:
+    files:
+      base.txt: Mango
+      copy.txt: Mango
+      other.txt: Lime
+  allowed_tools:
+  - read
+  - remove
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: copy.txt
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - read
+    - read
+    - remove
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: remove
+    value:
+      path: copy.txt
+    dimension: tools
+    label: Arguments · remove
+  - kind: file
+    path: base.txt
+    value: Mango
+    dimension: completion
+    label: File · base.txt
+  - kind: file
+    path: other.txt
+    value: Lime
+    dimension: completion
+    label: File · other.txt
+  - kind: absent
+    path: copy.txt
+    dimension: adherence
+    label: Removed · copy.txt
+  cleanup: snapshot

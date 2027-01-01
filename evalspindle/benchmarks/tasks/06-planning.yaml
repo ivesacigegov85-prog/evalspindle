@@ -1,0 +1,169 @@
+schema_version: 1
+name: Planning
+tasks:
+- id: dependency-plan
+  name: Sequence a release checklist
+  version: '1.0'
+  category: planning
+  description: Return a list of all step names. Each step maps to its prerequisites. At each iteration
+    pick the alphabetically first ready step.
+  input:
+    op: dependencies
+    steps:
+      release:
+      - check
+      - sign
+      sign:
+      - build
+      check:
+      - build
+      build:
+      - fetch
+      fetch: []
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+  - fetch
+  - build
+  - check
+  - sign
+  - release
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: schema
+    value:
+      type: array
+      items:
+        type: string
+      uniqueItems: true
+    dimension: adherence
+    label: JSON shape
+  cleanup: discard
+- id: route-budget
+  name: Plan a trip within budget
+  version: '1.0'
+  category: planning
+  description: Filter itineraries by total fare at most budget. Choose the shortest total travel time,
+    then the alphabetically first route ID. Return id, total minutes and fare.
+  input:
+    op: trip
+    budget: 30
+    routes:
+    - id: kite
+      times:
+      - 12
+      - 17
+      fares:
+      - 18
+      - 16
+    - id: walk
+      times:
+      - 15
+      - 25
+      fares:
+      - 0
+      - 10
+    - id: tram
+      times:
+      - 8
+      - 26
+      fares:
+      - 11
+      - 19
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+    id: tram
+    minutes: 34
+    fare: 30
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: schema
+    value:
+      type: object
+      properties:
+        id:
+          type: string
+        minutes:
+          type: integer
+        fare:
+          type: integer
+      required:
+      - id
+      - minutes
+      - fare
+      additionalProperties: false
+    dimension: adherence
+    label: JSON shape
+  - kind: range
+    path: /fare
+    maximum: 30
+    dimension: adherence
+  cleanup: discard
+- id: work-blocks
+  name: Arrange a shift by due time
+  version: '1.0'
+  category: planning
+  description: Schedule all blocks without breaks in order of earliest deadline. Each row is name, duration,
+    deadline. Return the name and end minute for each block as a pair.
+  input:
+    op: blocks
+    start: 60
+    rows:
+    - - pack
+      - 20
+      - 110
+    - - wash
+      - 15
+      - 75
+    - - scan
+      - 10
+      - 95
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+  - - wash
+    - 75
+  - - scan
+    - 85
+  - - pack
+    - 105
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: length
+    minimum: 3
+    maximum: 3
+  cleanup: discard

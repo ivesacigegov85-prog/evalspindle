@@ -1,0 +1,170 @@
+schema_version: 1
+name: Tables
+tasks:
+- id: net-sales
+  name: Aggregate a returns ledger
+  version: '1.0'
+  category: tables
+  description: Read the CSV table. Sum net integer cents per region, including refunds and case-insensitive
+    region names. Return uppercase keys.
+  input:
+    op: sales
+    csv: 'region,cents
+
+      NE,530
+
+      SW,700
+
+      ne,-120
+
+      SW,-30
+
+      NW,250'
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+    NE: 410
+    SW: 670
+    NW: 250
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: schema
+    value:
+      type: object
+      properties:
+        NE:
+          type: integer
+        SW:
+          type: integer
+        NW:
+          type: integer
+      required:
+      - NE
+      - SW
+      - NW
+      additionalProperties: false
+    dimension: adherence
+    label: JSON shape
+  cleanup: discard
+- id: stock-join
+  name: Join stock and catalog tables
+  version: '1.0'
+  category: tables
+  description: Join by sku. Return an array in catalog order of objects with name and units. An absent
+    stock row means zero units.
+  input:
+    op: join
+    catalog:
+    - - E3
+      - Kite
+    - - P9
+      - Lamp
+    - - T1
+      - Reed
+    stock:
+    - - T1
+      - 7
+    - - E3
+      - 2
+    - - U4
+      - 6
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+  - name: Kite
+    units: 2
+  - name: Lamp
+    units: 0
+  - name: Reed
+    units: 7
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: schema
+    value:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          units:
+            type: integer
+        required:
+        - name
+        - units
+        additionalProperties: false
+    dimension: adherence
+    label: JSON shape
+  - kind: equals
+    path: /1/units
+    label: Preserve missing row
+  cleanup: discard
+- id: rank-stores
+  name: Rank outlets with ties
+  version: '1.0'
+  category: tables
+  description: Return the top k outlet IDs ordered by descending units. Break ties by ID ascending.
+  input:
+    op: rank
+    k: 3
+    rows:
+    - - L4
+      - 20
+    - - K8
+      - 31
+    - - J2
+      - 20
+    - - B5
+      - 15
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+  - K8
+  - J2
+  - L4
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: schema
+    value:
+      type: array
+      items:
+        type: string
+    dimension: adherence
+    label: JSON shape
+  - kind: length
+    minimum: 3
+    maximum: 3
+  cleanup: discard

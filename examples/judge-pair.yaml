@@ -1,0 +1,33 @@
+label: Case-sensitive review
+suite:
+  name: Judge isolation
+  tasks:
+    - id: already-lowercase
+      name: Keep a lowercase label
+      description: Return the label in lowercase.
+      input: {value: plum}
+      expected: plum
+      limits: {timeout_s: 120, max_calls: 2, max_tools: 0, max_tokens: 4096, max_usd: 0}
+    - id: needs-lowercase
+      name: Convert a label to lowercase
+      description: Return the label in lowercase.
+      input: {value: PLUM}
+      expected: plum
+      limits: {timeout_s: 120, max_calls: 2, max_tools: 0, max_tokens: 4096, max_usd: 0}
+judge:
+  name: reviewer
+  model: es-qwen-local:latest
+  adapter: ollama
+  endpoint: http://127.0.0.1:21435
+  max_output_tokens: 128
+  prompt_version: '2'
+  prompt: >-
+    Act as the evaluator. Compare answer and reference as case-sensitive strings.
+    The value of final must be a JSON object with two fields, score and verdict.
+    If both strings are identical, set score to 1 and verdict to "equal".
+    If any letter differs, including case, set score to 0 and verdict to "different".
+    Use this exact response shape {"final":{"score":0,"verdict":"different"}} for a mismatch.
+    For a match use {"final":{"score":1,"verdict":"equal"}}.
+run_usd: 0
+daily_usd: 0
+concurrency: 1

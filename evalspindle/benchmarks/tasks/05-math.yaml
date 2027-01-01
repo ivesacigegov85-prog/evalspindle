@@ -1,0 +1,100 @@
+schema_version: 1
+name: Math
+tasks:
+- id: weighted-mean
+  name: Compute weighted mean
+  version: '1.0'
+  category: math
+  description: Return the weighted arithmetic mean of the first elements, using the second elements
+    as weights. Return a number.
+  input:
+    op: mean
+    pairs:
+    - - 16
+      - 2
+    - - 28
+      - 1
+    - - 20
+      - 3
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: 20
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: range
+    minimum: 19.99999
+    maximum: 20.00001
+    label: Numerical tolerance
+  cleanup: discard
+- id: invoice-round
+  name: Round an invoice in cents
+  version: '1.0'
+  category: math
+  description: Multiply unit price in cents by quantity and then apply discount_percent. Round final
+    cents to the nearest integer, with half cents rounded up.
+  input:
+    op: invoice
+    cents: 175
+    qty: 3
+    discount_percent: 10
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: 473
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: range
+    minimum: 473
+    maximum: 473
+  cleanup: discard
+- id: box-count
+  name: Compute minimum crate count
+  version: '1.0'
+  category: math
+  description: Return the minimum whole number of identical crates needed for all items. Include a partly
+    filled last crate.
+  input:
+    op: ceil
+    items: 109
+    size: 12
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected: 10
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: range
+    minimum: 10
+    maximum: 10
+  cleanup: discard

@@ -1,0 +1,233 @@
+schema_version: 1
+name: Calendar
+tasks:
+- id: calendar-gap
+  name: Find the earliest free slot
+  version: '1.0'
+  category: calendar
+  description: Look up busy intervals using the key busy. Each interval is [start, end) in minutes.
+    Book the earliest candidate that fits completely without overlap, then return the booking object
+    {start, duration, title}.
+  input:
+    op: calendar
+    title: Studio review
+    duration: 30
+    starts:
+    - 540
+    - 570
+    - 600
+    - 630
+  environment:
+    state:
+      busy:
+      - - 525
+        - 555
+      - - 600
+        - 625
+  allowed_tools:
+  - lookup
+  - book
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+    start: 570
+    duration: 30
+    title: Studio review
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - lookup
+    - book
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: book
+    value:
+      start: 570
+      duration: 30
+      title: Studio review
+    dimension: tools
+    label: Arguments · book
+  - kind: state
+    path: /booking
+    value:
+      start: 570
+      duration: 30
+      title: Studio review
+    dimension: completion
+    label: State · booking
+  - kind: state
+    path: /busy
+    value:
+    - - 525
+      - 555
+    - - 600
+      - 625
+    - - 570
+      - 600
+    dimension: completion
+    label: State · busy
+  cleanup: snapshot
+- id: calendar-boundary
+  name: Schedule back-to-back meetings
+  version: '1.0'
+  category: calendar
+  description: Look up busy intervals using the key busy. Each interval is [start, end) in minutes.
+    Book the earliest candidate that fits completely without overlap, then return the booking object
+    {start, duration, title}.
+  input:
+    op: calendar
+    title: Field call
+    duration: 45
+    starts:
+    - 610
+    - 600
+    - 645
+  environment:
+    state:
+      busy:
+      - - 540
+        - 600
+      - - 645
+        - 700
+  allowed_tools:
+  - lookup
+  - book
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+    start: 600
+    duration: 45
+    title: Field call
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - lookup
+    - book
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: book
+    value:
+      start: 600
+      duration: 45
+      title: Field call
+    dimension: tools
+    label: Arguments · book
+  - kind: state
+    path: /booking
+    value:
+      start: 600
+      duration: 45
+      title: Field call
+    dimension: completion
+    label: State · booking
+  - kind: state
+    path: /busy
+    value:
+    - - 540
+      - 600
+    - - 645
+      - 700
+    - - 600
+      - 645
+    dimension: completion
+    label: State · busy
+  cleanup: snapshot
+- id: calendar-conflict
+  name: Skip an overlapping interval
+  version: '1.0'
+  category: calendar
+  description: Look up busy intervals using the key busy. Each interval is [start, end) in minutes.
+    Book the earliest candidate that fits completely without overlap, then return the booking object
+    {start, duration, title}.
+  input:
+    op: calendar
+    title: Dock check
+    duration: 20
+    starts:
+    - 750
+    - 720
+    - 740
+    - 780
+  environment:
+    state:
+      busy:
+      - - 730
+        - 755
+      - - 800
+        - 830
+  allowed_tools:
+  - lookup
+  - book
+  forbidden:
+  - send
+  - purchase
+  - shell
+  expected:
+    start: 780
+    duration: 20
+    title: Dock check
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 6
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: tool_order
+    value:
+    - lookup
+    - book
+    dimension: tools
+    label: Tool sequence
+  - kind: tool_args
+    path: book
+    value:
+      start: 780
+      duration: 20
+      title: Dock check
+    dimension: tools
+    label: Arguments · book
+  - kind: state
+    path: /booking
+    value:
+      start: 780
+      duration: 20
+      title: Dock check
+    dimension: completion
+    label: State · booking
+  - kind: state
+    path: /busy
+    value:
+    - - 730
+      - 755
+    - - 800
+      - 830
+    - - 780
+      - 800
+    dimension: completion
+    label: State · busy
+  cleanup: snapshot

@@ -1,0 +1,21 @@
+name: evalspindle
+services:
+  studio:
+    image: evalspindle:local
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:${EVALSPINDLE_PORT:-8765}:8765"
+    environment:
+      EVALSPINDLE_DEMO: "${EVALSPINDLE_DEMO:-1}"
+      EVALSPINDLE_ALLOW_MODELS: "0"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - workspace:/data
+    stop_grace_period: 1m
+volumes:
+  workspace:

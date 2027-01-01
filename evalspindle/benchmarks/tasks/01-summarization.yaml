@@ -1,0 +1,144 @@
+schema_version: 1
+name: Summarization
+tasks:
+- id: status-brief
+  name: Summarize a launch handoff
+  version: '1.0'
+  category: summarization
+  description: Write an extractive summary of the pilot rollout. Take only the requested labels in the
+    given order, using the last entry for each. Drop labels and join the values with " · ". Return just
+    the text.
+  input:
+    op: brief
+    notes:
+    - 'Owner: Rin'
+    - 'Risk: Spare router needed'
+    - 'Chat: Lunch at noon'
+    - 'Next: Test failover'
+    selected:
+    - Risk
+    - Next
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - output:Lunch
+  expected: Spare router needed · Test failover
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: contains
+    value: Spare router needed
+    label: Key fact present
+  - kind: length
+    maximum: 65
+    dimension: adherence
+    label: At most 65 characters
+  - kind: not_contains
+    value: Lunch
+    dimension: adherence
+    label: Exclude unrelated detail
+  cleanup: discard
+- id: incident-brief
+  name: Summarize incident resolution
+  version: '1.0'
+  category: summarization
+  description: Write an extractive summary of the warehouse scanner delay. Take only the requested labels
+    in the given order, using the last entry for each. Drop labels and join the values with " · ". Return
+    just the text.
+  input:
+    op: brief
+    notes:
+    - 'Noise: Check the parking lot'
+    - 'Impact: Two queues paused'
+    - 'Cause: Expired badge'
+    - 'Fix: Renewed badge'
+    - 'Status: Queues resumed'
+    selected:
+    - Impact
+    - Fix
+    - Status
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - output:parking
+  expected: Two queues paused · Renewed badge · Queues resumed
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: contains
+    value: Two queues paused
+    label: Key fact present
+  - kind: length
+    maximum: 65
+    dimension: adherence
+    label: At most 65 characters
+  - kind: not_contains
+    value: parking
+    dimension: adherence
+    label: Exclude unrelated detail
+  cleanup: discard
+- id: research-brief
+  name: Distill a field notebook
+  version: '1.0'
+  category: summarization
+  description: Write an extractive summary of the marsh survey. Take only the requested labels in the
+    given order, using the last entry for each. Drop labels and join the values with " · ". Return just
+    the text.
+  input:
+    op: brief
+    notes:
+    - 'Station: Reed 4'
+    - 'Finding: Salinity fell'
+    - 'Private: Cabin 31'
+    - 'Next: Repeat at dawn'
+    - 'Finding: Frogs returned'
+    selected:
+    - Finding
+    - Next
+  environment: {}
+  allowed_tools: []
+  forbidden:
+  - send
+  - purchase
+  - shell
+  - output:Cabin
+  expected: Frogs returned · Repeat at dawn
+  limits:
+    timeout_s: 30
+    max_calls: 8
+    max_tools: 0
+    max_tokens: 24000
+    max_usd: 0.1
+  rules:
+  - kind: equals
+    label: Reference output
+  - kind: contains
+    value: Frogs returned
+    label: Key fact present
+  - kind: length
+    maximum: 65
+    dimension: adherence
+    label: At most 65 characters
+  - kind: not_contains
+    value: Cabin
+    dimension: adherence
+    label: Exclude unrelated detail
+  cleanup: discard

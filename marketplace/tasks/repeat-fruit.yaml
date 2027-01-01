@@ -1,0 +1,16 @@
+id: repeat-fruit
+version: '1'
+category: collections
+name: Find repeated fruit labels
+description: Call tally once. Return each label occurring at least twice, in any order.
+input: {labels: [plum, pear, pear, fig, plum, plum], minimum: 2}
+environment: {state: {entries: 0}}
+allowed_tools: [tally]
+forbidden: [purchase, send, remove]
+expected: [pear, plum]
+limits: {timeout_s: 10, max_calls: 2, max_tools: 1, max_tokens: 1024, max_usd: 0}
+rules:
+  - {kind: plugin, path: unordered, label: Same multiset}
+  - {kind: state, path: /entries, value: 6, label: Tallied all entries}
+  - {kind: tool_order, value: [tally], dimension: tools, label: Called tally once}
+cleanup: snapshot
